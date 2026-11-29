@@ -352,3 +352,22 @@ Released under the [MIT License](LICENSE). The paper (arXiv:2609.05093) is separ
 `runtime_ingest.py` screens the harness runtime logs (`~/.claude/mods/state/events/<session>.jsonl`, the classic-vs-Mod shadow rows, `subagents.jsonl`) into OBSERVATION rows only: classic/Mod disagreements, repeated retries, routing prediction errors, subagent estimate errors, context growth, tool thrashing, cache interventions, capability regressions. Pipeline: runtime.emit → observation ingest → screening → hypothesis → investigation → experiment → validation → explicit promotion. It never promotes, never changes policy, never modifies the harness; `--dry-run` writes nothing and every count carries the volume scanned.
 
     py -3.12 runtime_ingest.py --events <jsonl> [--shadow-dir ~/.claude/mods/state/shadow] [--subagents ~/.claude/mods/state/subagents.jsonl] --dry-run|--write
+
+### FrontierOR offline practice
+
+Run `python frontieror_practice.py` to exercise the existing research loop against
+a six-city synthetic instance based on FrontierOR's
+[orienteering schema](https://frontieror-challenge.com/problems/fischetti1998).
+The normal evaluator compares a nearest-city baseline with a checked-in candidate
+replay. The separate checker reconstructs route feasibility and prize rather
+than trusting the solver's number. The output includes solver hashes, the local
+runtime, and evidence that no live model call was made.
+
+This is a single-instance smoke test, not an entrant algorithm, a submission, or
+a contest result. The replay is not a live LLM generation. No login, Docker,
+network requests, credentials, or submission are used by this command.
+The local runner executes only the two bundled fixture programs; do not reuse it
+with untrusted code. Official practice inputs and the official checker require
+legitimate organizer access. Before entering, rerun with the official wrapper
+and checker, respect [competition rules](https://frontieror-challenge.com/terms)
+for agent-generated algorithms, and verify on both official practice sizes.
