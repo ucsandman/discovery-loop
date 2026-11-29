@@ -23,6 +23,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Re-derive every receipt from its claim card
+        shell: bash
         run: |
           python notary.py reverify-all | tee reverify.txt
-          { echo '```'; cat reverify.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Summarize re-check output
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f reverify.txt ]]; then
+            { echo '```'; cat reverify.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
