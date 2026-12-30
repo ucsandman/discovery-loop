@@ -43,11 +43,13 @@ def candidates(P, best, rec, ledger):
             continue
         if not P.beats(v, r):
             continue
-        release_check = getattr(P, "validate_release", None)
+        release_check = getattr(P, "validate_publication", None) or getattr(P, "validate_release", None)
         if release_check is not None:
             validation = release_check(P.raw_path(t, best), t, record=r)
             if not isinstance(validation, dict) or validation.get("ok") is not True:
                 continue
+            if hasattr(P, "validate_publication"):
+                r = validation["metrics"]["record"]
         prev = value_of(ledger.get(t))
         if prev is not None and (not P.better(v, prev) or abs(v - prev) <= REL_GAIN * max(1.0, abs(prev))):
             continue
@@ -339,7 +341,7 @@ def main():
             raise ValueError("Approved artifact has no recognized target mapping")
         source = _inside(HERE, relative)
         value, payload = P.evaluate(str(source), target)
-        validation = getattr(P, "validate_release", None)
+        validation = getattr(P, "validate_publication", None) or getattr(P, "validate_release", None)
         if validation:
             result = validation(str(source), target, record=rec.get(target))
             if not isinstance(result, dict) or result.get("ok") is not True:

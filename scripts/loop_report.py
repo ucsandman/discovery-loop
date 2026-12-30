@@ -30,9 +30,12 @@ from datetime import datetime, timezone
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_HERE)
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
 
 
 # ------------------------------------------------------------------ inputs ---
+
 
 def load_contacts(problem: str) -> dict:
     """Load problems/<problem>/contacts.json; empty shell when absent."""
@@ -41,11 +44,11 @@ def load_contacts(problem: str) -> dict:
         with open(path) as fh:
             return json.load(fh)
     except (OSError, json.JSONDecodeError):
-        return {"problem": problem, "clearinghouse": "unknown",
-                "contacts": [], "bar": "unset", "checklist": []}
+        return {"problem": problem, "clearinghouse": "unknown", "contacts": [], "bar": "unset", "checklist": []}
 
 
 # ---------------------------------------------------------------- analysis ---
+
 
 def assess_record(summary: dict) -> dict:
     """Decide whether the run broke the best-known record. Honest margins."""
@@ -67,9 +70,27 @@ def assess_record(summary: dict) -> dict:
     if value is None:
         out["note"] = "no candidate produced; nothing to compare."
         return out
+    if summary.get("problem") == "circle_packing":
+        from problems.circle_packing import problem
+
+        check = problem.publication_check(summary.get("result_file"), summary.get("target"), value=value)
+        out.update(
+            best_known=check["record"],
+            best_known_source=problem.records.URL,
+            higher_is_better=True,
+            note=check["reason"],
+            broke=check["ok"],
+        )
+        out["exact_recheck"] = check.get("exact")
+        if check.get("status") == "retired":
+            out["status"] = "retired"
+        if check["ok"]:
+            out["value"] = check["value"]
+        return out
     if known_value is None:
-        out["note"] = ("no best-known baseline in the repo; this run establishes "
-                       "a verified baseline, not a record break.")
+        out["note"] = (
+            "no best-known baseline in the repo; this run establishes a verified baseline, not a record break."
+        )
         return out
     if higher:
         out["broke"] = value > known_value + margin
@@ -77,8 +98,7 @@ def assess_record(summary: dict) -> dict:
         out["broke"] = value < known_value - margin
     if out["broke"]:
         delta = value - known_value
-        out["note"] = (f"BEATS best-known {known_value} by {delta:+.6g} "
-                       f"({known.get('source', 'repo table')}).")
+        out["note"] = f"BEATS best-known {known_value} by {delta:+.6g} ({known.get('source', 'repo table')})."
     else:
         out["note"] = "did not beat the best-known value."
     return out
@@ -97,16 +117,21 @@ def assess_publish(summary: dict, record: dict, contacts: dict) -> dict:
         "exact_verification_passed": bool(ver.get("exact")),
         "breaker_survived": ver.get("breaker") == "survived",
     }
+    if summary.get("problem") == "circle_packing":
+        checks["exact_verification_passed"] = ver.get("exact") is True and record.get("exact_recheck") is True
     recommended = all(checks.values())
     if recommended:
-        reason = ("Record broken with exact verification and a survived breaker: "
-                  "candidate for publication outreach.")
+        reason = "Record broken with exact verification and a survived breaker: candidate for publication outreach."
+    elif summary.get("problem") == "circle_packing" and not checks["record_broken"]:
+        reason = record["note"]
     elif not checks["record_broken"]:
         reason = "No record break, so no publication outreach is warranted."
     else:
         failed = [k for k, v in checks.items() if not v]
-        reason = ("Record-level result but verification bar not fully met "
-                  f"({', '.join(failed)}); do not contact anyone until it is.")
+        reason = (
+            "Record-level result but verification bar not fully met "
+            f"({', '.join(failed)}); do not contact anyone until it is."
+        )
     return {
         "recommended": recommended,
         "reason": reason,
@@ -116,8 +141,10 @@ def assess_publish(summary: dict, record: dict, contacts: dict) -> dict:
         "clearinghouse": contacts.get("clearinghouse", "unknown"),
         "contacts": contacts.get("contacts", []),
         "contact_made": False,
-        "note": ("No one has been contacted. Outreach requires wes's explicit "
-                 "approval first; this dashboard never sends anything itself."),
+        "note": (
+            "No one has been contacted. Outreach requires wes's explicit "
+            "approval first; this dashboard never sends anything itself."
+        ),
     }
 
 
@@ -127,6 +154,8 @@ def build_report(summary: dict) -> dict:
     contacts = load_contacts(problem)
     record = assess_record(summary)
     publish = assess_publish(summary, record, contacts)
+    if record.get("status") == "retired":
+        publish["status"] = "retired"
     return {
         "problem": problem,
         "run_name": summary.get("run_name"),
@@ -188,34 +217,44 @@ def render_dashboard(report: dict) -> str:
     pub = r["publish"]
 
     status = r.get("status") or "unknown"
-    status_kind = "ok" if status == "success" else (
-        "warn" if status in ("no_candidate", "adversarial_failed") else "bad")
+    status_kind = (
+        "ok" if status == "success" else ("warn" if status in ("no_candidate", "adversarial_failed") else "bad")
+    )
 
-    if rb["broke"]:
-        banner = (f'<div class="banner break">RECORD BREAK: {_esc(rb["metric"])} = '
-                  f'{_esc(rb["value"])} {_esc(rb["note"])}</div>')
+    if pub.get("status") == "retired":
+        banner = f'<div class="banner nobreak">Retired. {_esc(pub["reason"])}</div>'
+    elif rb["broke"]:
+        banner = (
+            f'<div class="banner break">RECORD BREAK: {_esc(rb["metric"])} = '
+            f"{_esc(rb['value'])} {_esc(rb['note'])}</div>"
+        )
     else:
         banner = f'<div class="banner nobreak">No record break. {_esc(rb["note"])}</div>'
 
     if pub["recommended"]:
-        contacts = "".join(
-            f"<li><b>{_esc(c.get('name', '?'))}</b> — {_esc(c.get('role', ''))}. "
-            f"{_esc(c.get('how', ''))} <span class='small'>{_esc(c.get('note', ''))}</span></li>"
-            for c in pub["contacts"]
-        ) or "<li class='small'>no specific contact on file</li>"
+        contacts = (
+            "".join(
+                f"<li><b>{_esc(c.get('name', '?'))}</b> — {_esc(c.get('role', ''))}. "
+                f"{_esc(c.get('how', ''))} <span class='small'>{_esc(c.get('note', ''))}</span></li>"
+                for c in pub["contacts"]
+            )
+            or "<li class='small'>no specific contact on file</li>"
+        )
         checklist = "".join(f"<li>{_esc(i)}</li>" for i in pub["checklist"])
-        drafts = "".join(f"<li><code>{_esc(d)}</code></li>"
-                         for d in pub.get("drafts", []))
+        drafts = "".join(f"<li><code>{_esc(d)}</code></li>" for d in pub.get("drafts", []))
         pub_banner = (
             '<div class="banner publish">PUBLISHING RECOMMENDED — '
-            f'{_esc(pub["reason"])}</div>'
+            f"{_esc(pub['reason'])}</div>"
             '<div class="card"><h2>Publishing</h2>'
             f"<p>Clearinghouse: {_esc(pub['clearinghouse'])}<br>"
             f"Bar: {_esc(pub['bar'])}</p>"
             f"<ul>{contacts}</ul>"
             f"<p><b>Pre-outreach checklist:</b></p><ul>{checklist}</ul>"
-            + (f"<p><b>Drafts ready (awaiting wes's approval — nothing sent):</b></p>"
-               f"<ul>{drafts}</ul>" if drafts else "")
+            + (
+                f"<p><b>Drafts ready (awaiting wes's approval — nothing sent):</b></p><ul>{drafts}</ul>"
+                if drafts
+                else ""
+            )
             + f"<p class='small'>{_esc(pub['note'])}</p></div>"
         )
     else:
@@ -226,39 +265,35 @@ def render_dashboard(report: dict) -> str:
         )
 
     tried = r.get("tried") or {}
-    tried_ops = "".join(f"<li><code>{_esc(o)}</code></li>"
-                        for o in tried.get("operators", []))
+    tried_ops = "".join(f"<li><code>{_esc(o)}</code></li>" for o in tried.get("operators", []))
     tried_extra = "".join(f"<li>{_esc(x)}</li>" for x in tried.get("notes", []))
     learned = "".join(f"<li>{_esc(x)}</li>" for x in r.get("learned", []))
     rec = r.get("recorded") or {}
     recorded_items = "".join(f"<li>{_esc(x)}</li>" for x in rec.get("items", []))
     rec_files = "".join(f"<li><code>{_esc(x)}</code></li>" for x in rec.get("files", []))
-    suggestions = "".join(f"<li>{_esc(x)}</li>"
-                          for x in (r.get("next_loop") or {}).get("suggestions", []))
+    suggestions = "".join(f"<li>{_esc(x)}</li>" for x in (r.get("next_loop") or {}).get("suggestions", []))
 
     ver = r.get("verifications") or {}
     ver_html = ""
     if isinstance(ver, dict):
-        ver_html = "<ul>" + "".join(
-            f"<li><code>{_esc(k)}</code>: {_esc(v)}</li>" for k, v in ver.items()
-        ) + "</ul>"
+        ver_html = "<ul>" + "".join(f"<li><code>{_esc(k)}</code>: {_esc(v)}</li>" for k, v in ver.items()) + "</ul>"
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loop dashboard — {_esc(r['problem'])} {_esc(r.get('target'))}</title>
+<title>Loop dashboard — {_esc(r["problem"])} {_esc(r.get("target"))}</title>
 <style>{_CSS}</style></head>
 <body>
 <h1>Discovery-loop dashboard</h1>
-<p>{_badge(r['problem'], 'muted')} {_badge('target ' + str(r.get('target')), 'muted')}
+<p>{_badge(r["problem"], "muted")} {_badge("target " + str(r.get("target")), "muted")}
 {_badge(status, status_kind)}</p>
 {banner}
 <div class="card"><h2>Run</h2><dl class="kv">
-<dt>Run name</dt><dd>{_esc(r.get('run_name') or 'direct (not detached)')}</dd>
-<dt>Seed</dt><dd>{_esc(r.get('seed'))}</dd>
-<dt>Duration</dt><dd>{_esc(r.get('duration_s'))}s</dd>
-<dt>Started</dt><dd>{_esc(r.get('started'))}</dd>
-<dt>Report generated</dt><dd>{_esc(r.get('generated_at'))}</dd>
+<dt>Run name</dt><dd>{_esc(r.get("run_name") or "direct (not detached)")}</dd>
+<dt>Seed</dt><dd>{_esc(r.get("seed"))}</dd>
+<dt>Duration</dt><dd>{_esc(r.get("duration_s"))}s</dd>
+<dt>Started</dt><dd>{_esc(r.get("started"))}</dd>
+<dt>Report generated</dt><dd>{_esc(r.get("generated_at"))}</dd>
 </dl></div>
 <div class="card"><h2>What was tried</h2><ul>{tried_ops}{tried_extra}</ul>{ver_html}</div>
 <div class="card"><h2>What was learned</h2><ul>{learned or '<li class="small">nothing recorded</li>'}</ul></div>
@@ -276,6 +311,7 @@ never sends anything anywhere; publishing outreach needs wes's approval.</p>
 
 # ------------------------------------------------------------------- write ---
 
+
 def _write_latest_pointer(problem: str, run_dir: str, dash_path: str) -> None:
     """Point runs/.latest_<problem>.json at this run (gitignored).
 
@@ -286,12 +322,15 @@ def _write_latest_pointer(problem: str, run_dir: str, dash_path: str) -> None:
         os.makedirs(runs_dir, exist_ok=True)
         pointer = os.path.join(runs_dir, f".latest_{problem}.json")
         with open(pointer, "w") as fh:
-            json.dump({
-                "run_dir": os.path.abspath(run_dir),
-                "dashboard": os.path.abspath(dash_path),
-                "generated_at": datetime.now(timezone.utc).isoformat(
-                    timespec="seconds"),
-            }, fh, indent=2)
+            json.dump(
+                {
+                    "run_dir": os.path.abspath(run_dir),
+                    "dashboard": os.path.abspath(dash_path),
+                    "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                },
+                fh,
+                indent=2,
+            )
     except OSError:
         pass
 
@@ -339,14 +378,14 @@ def write_all(run_dir: str, summary: dict) -> dict:
             try:
                 sys.path.insert(0, _HERE)
                 import publish_draft
-                gen = publish_draft.generate(
-                    run_dir, report, summary.get("result_file"))
+
+                gen = publish_draft.generate(run_dir, report, summary.get("result_file"))
                 if gen.get("ok") and gen.get("drafts"):
                     report["publish"]["drafts"] = gen["drafts"]
                     report["publish"]["awaiting_approval"] = True
                     report["publish"]["draft_note"] = (
-                        "Drafts generated and awaiting wes's approval; "
-                        "no one has been contacted.")
+                        "Drafts generated and awaiting wes's approval; no one has been contacted."
+                    )
                     paths["drafts"] = gen["drafts"]
             except Exception:  # noqa: BLE001 -- drafts are best-effort
                 pass
@@ -362,20 +401,18 @@ def write_all(run_dir: str, summary: dict) -> dict:
         paths["next_loop"] = next_path
 
         dash_path = os.path.join(run_dir, "dashboard.html")
-        with open(dash_path, "w") as fh:
+        with open(dash_path, "w", encoding="utf-8") as fh:
             fh.write(render_dashboard(report))
         paths["dashboard"] = dash_path
 
-        _write_latest_pointer(summary.get("problem", "unknown"),
-                              run_dir, dash_path)
+        _write_latest_pointer(summary.get("problem", "unknown"), run_dir, dash_path)
         return {"ok": True, "report": report, "paths": paths}
     except OSError as exc:
         return {"ok": False, "error": str(exc), "paths": paths}
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(
-        description="Build the post-loop dashboard from RUN_DIR/loop_summary.json")
+    ap = argparse.ArgumentParser(description="Build the post-loop dashboard from RUN_DIR/loop_summary.json")
     ap.add_argument("--dir", required=True, help="run directory")
     a = ap.parse_args(argv)
     summary_path = os.path.join(a.dir, "loop_summary.json")

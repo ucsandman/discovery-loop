@@ -59,6 +59,9 @@ _.do_POST
 # Compatibility helpers exercised by unchanged tests outside staged-file scans.
 _.retro_slot
 _.publish_slot
+_.email  # tests/test_publication.py verifies this legacy entry point refuses to send
+_.PRIZE  # prize_contract.py reads plugin descriptors with getattr
+_.read_previous_suggestions  # both smart_loop.py entry points load loop_report dynamically
 _.official_solution_path
 # Isolation tests inspect the bounded worker mount through this helper.
 _._mount_source

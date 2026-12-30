@@ -176,6 +176,9 @@ class Loop:
                 self.P.save(t, r["payload"], r["value"], self.best, AUTHOR)
                 improved.append(t)
             if self.P.beats(r["value"], rec.get(t)):
+                check = getattr(self.P, "publication_check", None)
+                if check and not check(self.P.raw_path(t, self.best), t, value=r["value"])["ok"]:
+                    continue
                 wins.append(t)
         json.dump(scores, open(self.scores, "w"), indent=1)
         return improved, wins
@@ -2433,7 +2436,9 @@ def run_research(
                     }
 
             release_checks = []
-            validate_release = getattr(plugin, "validate_release", None)
+            validate_release = getattr(plugin, "validate_publication", None) or getattr(
+                plugin, "validate_release", None
+            )
             if (
                 confirmation["passes"]
                 and baseline_passes
@@ -2770,7 +2775,7 @@ def main():
             break
     else:
         print(f"done. champion total={champ_total:.4f} spend=${cost_total:.2f}")
-    if not a.no_publish:
+    if not a.no_publish and not hasattr(P, "publication_check"):
         L.publish()
 
 

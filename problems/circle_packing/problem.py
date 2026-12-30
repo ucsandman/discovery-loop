@@ -1,7 +1,9 @@
 """Packomania csqv (pack N variable-radius circles in the unit square, maximise the sum of radii) as a discovery-loop problem."""
 
 import json
+import math
 import os
+from pathlib import Path
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,6 +93,49 @@ def better(a, b):
 
 def beats(v, rec):
     return rec is not None and v > rec + WIN_MARGIN
+
+
+def publication_check(path, t, *, value=None, table=None):
+    """Recheck the saved decimal coordinates against a dated table, including on report replay."""
+    from notary import read_rows
+    from notary_exact import check_exact
+
+    target = str(t).removeprefix("n=")
+    reference = (records.current() if table is None else table).get(target)
+    result = {"ok": False, "record": reference, "reason": "Missing or stale Packomania baseline."}
+    if type(value) in (float, int):
+        with open(os.path.join(HERE, "retired.json")) as ledger:
+            for row in json.load(ledger):
+                if str(row["n"]) == target and round(value, 12) == row["value"]:
+                    return {**result, "status": row["status"], "reason": row["reason"]}
+    if reference is None:
+        return result
+    if value is not None and (type(value) not in (int, float) or not beats(value, reference)):
+        return {**result, "reason": "Did not beat the Packomania baseline."}
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+        data = json.loads(text)
+        n = int(target)
+        if data.get("n", n) != n or not verify.check(data["circles"], n)["feasible"]:
+            raise ValueError
+        exact = check_exact(read_rows(text, "json_corner"), n)
+        if not exact["feasible"]:
+            raise ValueError
+        actual = float(exact["sum"])
+        if value is not None and not math.isclose(actual, value, abs_tol=1e-12, rel_tol=0):
+            raise ValueError
+    except (OSError, ValueError, ArithmeticError, TypeError, KeyError, AttributeError):
+        return {**result, "exact": False, "reason": "Exact packing verification failed or the result file is missing."}
+    if not beats(actual, reference):
+        return {**result, "reason": "Verified sum did not beat the Packomania baseline."}
+    return {"ok": True, "record": reference, "value": actual, "exact": True, "reason": "Verified against Packomania."}
+
+
+def validate_publication(path, t, *, record=None):
+    check = publication_check(path, t)
+    if not check["ok"]:
+        return {"ok": False, "supported": True, "error": check["reason"], "metrics": {}}
+    return validate_release(path, t, record=check["record"])
 
 
 def validate_release(path, t, *, record=None):

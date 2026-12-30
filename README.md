@@ -248,6 +248,13 @@ paper skeleton). Nothing is ever sent automatically; outreach needs explicit
 approval. Per-problem publishing bars, clearinghouses, and contacts live in
 `problems/<problem>/contacts.json`.
 
+Circle-packing alerts use the [Packomania sum-of-radii table](https://www.packomania.com/csqv/txt/sumradii.txt).
+Run `python problems/circle_packing/records.py` to refresh the values and UTC check time together.
+The dashboard ignores the old baseline saved in a run and rechecks the decimal coordinates with
+the exact verifier. A missing, invalid or more than seven-day-old snapshot suppresses alerts and
+logs a warning. The four false positives from December 2026 are preserved by size and score in
+`problems/circle_packing/retired.json`. A better packing at the same size can still qualify.
+
 Supporting scripts:
 
 - `scripts/loop_report.py` — build the dashboard; `--dir` regenerates one for an old run

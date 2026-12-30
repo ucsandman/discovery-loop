@@ -150,12 +150,41 @@ def _retro(run_dir: Path, problem: str) -> dict[str, Any] | None:
     }
 
 
+def publishable_now(root: Path, evidence_path: Path, evidence: dict[str, Any]) -> bool:
+    """Stored approval eligibility can outlive the record snapshot used at confirmation."""
+    if evidence.get("publishable") is not True:
+        return False
+    if "circle_packing" not in (evidence.get("problem"), evidence_path.parent.name):
+        return True
+    from problems.circle_packing import problem as circles
+
+    artifacts = evidence.get("artifacts")
+    targets = evidence.get("artifact_targets")
+    table = circles.records.current(root / "problems/circle_packing/records.json")
+    if not table or not (
+        evidence.get("confirmed") is True and isinstance(artifacts, dict) and isinstance(targets, dict)
+    ):
+        return False
+    for name, digest in artifacts.items():
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            return False
+        path = root / name
+        if not path.resolve().is_relative_to(evidence_path.parent.resolve()) or _digest(path) != digest:
+            return False
+        if not circles.publication_check(path, targets.get(name), table=table)["ok"]:
+            return False
+    return bool(artifacts)
+
+
 def _slot(run_dir: Path, root: Path, slot: dict[str, Any], night_status: Any = None) -> dict[str, Any]:
     problem = str(slot.get("problem") or "")
     evidence_path = run_dir / problem / "evidence.json"
     evidence = _read(evidence_path, {})
     if not isinstance(evidence, dict):
         evidence = {}
+    if evidence.get("publishable") is True and not publishable_now(root, evidence_path, evidence):
+        evidence["publishable"] = False
+        evidence["publishable_reason"] = "A current, exactly verified Packomania win is required."
     usage = evidence.get("usage") if isinstance(evidence.get("usage"), dict) else {}
     development = evidence.get("development") if isinstance(evidence.get("development"), dict) else {}
     candidates = _candidates(development)
@@ -274,19 +303,36 @@ def incumbents(root: Path) -> list[dict[str, Any]]:
         submitted = _read(directory / "submitted.json", {})
         provenance = _read(directory / "confirmation.json", None)
         submitted = submitted if isinstance(submitted, dict) else {}
+        if problem == "circle_packing":
+            from problems.circle_packing import problem as circles
+
+            snapshot = root / "problems/circle_packing/records.json"
+            table = circles.records.current(snapshot)
         targets = []
         for target, entry in scores.items() if isinstance(scores, dict) else []:
             value = _value_of(entry)
             record = _number(entry.get("record")) if isinstance(entry, dict) else None
+            sent = submitted.get(str(target))
+            sent_at = sent.get("sent_at") if isinstance(sent, dict) else None
+            # Without a snapshot, keep already-submitted history visible, never queue a new claim.
+            if problem == "circle_packing" and (table or not sent_at):
+                record = table.get(str(target))
+                beats_record = (
+                    value is not None
+                    and circles.beats(value, record)
+                    and circles.publication_check(
+                        circles.raw_path(target, directory), target, value=value, table=table
+                    )["ok"]
+                )
+            else:
+                beats_record = _beats(problem, value, record)
             targets.append(
                 {
                     "target": str(target),
                     "value": value,
                     "record": record,
-                    "beats_record": _beats(problem, value, record),
-                    "submitted_at": (submitted.get(str(target)) or {}).get("sent_at")
-                    if isinstance(submitted.get(str(target)), dict)
-                    else None,
+                    "beats_record": beats_record,
+                    "submitted_at": sent_at,
                 }
             )
         record_kind, record_source = RECORD_SOURCE.get(problem, ("unknown", "unregistered record source"))

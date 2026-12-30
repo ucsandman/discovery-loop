@@ -23,6 +23,7 @@ from typing import Any
 from urllib.parse import urlsplit
 import webbrowser
 
+from morning_brief import build_brief, publishable_now
 from night_lifecycle import night_display
 from research_state import FileLock, atomic_json, read_json
 
@@ -371,7 +372,7 @@ class DashboardApp:
                 "provider": data.get("provider", "unknown"),
                 "status": data.get("status", "unknown"),
                 "confirmed": data.get("confirmed") is True,
-                "publishable": data.get("publishable") is True,
+                "publishable": publishable_now(self.root, path, data),
                 "candidate_path": data.get("candidate_path"),
                 "candidate_hash": data.get("candidate_hash"),
                 "development": data.get("development", {}),
@@ -390,8 +391,6 @@ class DashboardApp:
         return {"generated_at": _utc_now(), "evidence": items}
 
     def morning(self) -> dict[str, Any]:
-        from morning_brief import build_brief
-
         return {"generated_at": _utc_now(), **_sanitize(build_brief(self.root), self.root)}
 
     def arc_catalogue(self) -> dict[str, Any]:
@@ -687,7 +686,7 @@ class DashboardApp:
                 raise ApiError(HTTPStatus.CONFLICT, "artifact_changed", "Evidence is no longer valid JSON.") from exc
             if not isinstance(evidence, dict):
                 raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_payload", "Evidence must be a JSON object.")
-            if evidence.get("confirmed") is not True or evidence.get("publishable") is not True:
+            if evidence.get("confirmed") is not True or not publishable_now(self.root, evidence_path, evidence):
                 raise ApiError(
                     HTTPStatus.CONFLICT, "evidence_not_publishable", "Evidence is not confirmed and publishable."
                 )
