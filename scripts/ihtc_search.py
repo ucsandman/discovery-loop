@@ -10,6 +10,7 @@ import random
 import re
 import sys
 import tempfile
+import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,7 @@ from problems.ihtc.verify import check
 from problems.ihtc_b.certificate import RUNS, HERE, instance, sha, today, certify
 
 IMAGE = "discovery-ihtc:local"
-KINDS = ["theater", "joint", "roster", "beds", "admission", "overload", "roster"]
+KINDS = ["theater", "joint", "roster", "beds", "admission", "overload", "surgeon", "ward", "roster"]
 SOURCE = HERE / "lns.py"
 
 
@@ -96,6 +97,9 @@ def one(row, folder, seconds, seed, image, calibration, kinds, night=False):
     if sha(raw) != row["solution_hash"]:
         raise ValueError("start changed")
     solver = SOURCE.read_bytes()
+    archive = RUNS / "sources" / (sha(solver) + ".txt")
+    if not archive.exists():
+        archive.write_bytes(solver)
     record = dict(
         kind="calibration" if calibration else "scored",
         target=t,
@@ -185,6 +189,84 @@ def one(row, folder, seconds, seed, image, calibration, kinds, night=False):
     return record
 
 
+def run_cpu_slot(rows, folder, evidence_path, image, seconds, run_id):
+    """Resume unspent target chunks. No subscription route, retro, or solver promotion."""
+    deadline = time.monotonic() + seconds
+    started = datetime.now().astimezone().isoformat()
+    evidence = dict(
+        problem="ihtc_b",
+        run_id=run_id,
+        kind="cpu",
+        status="running",
+        started_at=started,
+        confirmed=False,
+        publishable=False,
+        usage=dict(calls=0, charged=0),
+        solver_seconds=0,
+        development=dict(results=[]),
+        certificates=[],
+        worker_environment=dict(image_id=image),
+        limitations=["Single-instance published-start search only. No statistical or clinical claim."],
+    )
+    atomic_json(evidence_path, evidence)
+    targets = list(rows)
+    results = evidence["development"]["results"]
+    # Change the seed across nights. Never retry a certified target.
+    from datetime import date
+
+    offset = date.fromisoformat(run_id[:10]).toordinal()
+    won = {p.parent.name for p in RUNS.glob("**/certificate.json")}
+    attempt = 0
+    errors = []
+    while time.monotonic() + 46 < deadline and len(won.intersection(targets)) < len(targets):
+        t = targets[attempt % len(targets)]
+        cycle = attempt // len(targets)
+        attempt += 1
+        if t in won:
+            continue
+        budget = min(600, int(deadline - time.monotonic()) - 40)
+        group = folder / f"pass-{cycle}"
+        check_path = group / t / "checkpoint.json"
+        if check_path.is_file():
+            saved = json.loads(check_path.read_bytes())
+            budget = saved["budget"]
+            if budget - saved["elapsed"] > deadline - time.monotonic() - 40:
+                break
+        try:
+            record = one(rows[t], group, budget, offset + cycle * 100, image, False, KINDS, night=True)
+            results.append(
+                dict(
+                    target=t,
+                    seed=record["seed"],
+                    value=record["cost"],
+                    seconds=record["elapsed"],
+                    steps=record["subproblems"],
+                    initial=record["initial"],
+                )
+            )
+            evidence["solver_seconds"] += record["elapsed"]
+            if (group / t / "certificate.json").exists():
+                won.add(t)
+                evidence["certificates"].append(t)
+                from delivery import hospital_package
+
+                package = hospital_package(group)
+                evidence["package"] = package.relative_to(ROOT).as_posix()
+        except (OSError, RuntimeError, ValueError, KeyError) as exc:
+            errors.append(dict(target=t, error=type(exc).__name__))
+            if len(errors) >= 3:
+                break
+        atomic_json(evidence_path, evidence)
+    evidence.update(
+        status=("partial" if errors else "completed") if results else "error",
+        errors=errors,
+        finished_at=datetime.now().astimezone().isoformat(),
+    )
+    atomic_json(evidence_path, evidence)
+    if not results:
+        raise RuntimeError("CPU slot completed no checked schedules")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["calibrate", "screen", "night"])
@@ -192,6 +274,7 @@ def main():
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--seed", type=int, default=431)
     ap.add_argument("--targets", nargs="+")
+    ap.add_argument("--evidence-root", type=Path)
     ap.add_argument("--jobs", type=int, choices=range(1, 7), default=1)
     a = ap.parse_args()
     if not re.fullmatch("[a-zA-Z0-9_-]+", a.run_id) or a.seconds <= 0:
@@ -201,11 +284,29 @@ def main():
     targets = a.targets or list(rows)[:12]
     if len(targets) != len(frozenset(targets)) or any(t not in rows for t in targets):
         ap.error("invalid targets")
-    if a.mode == "night":
-        ap.error("night path awaits value integration")
+
     folder = RUNS / a.mode / a.run_id
     folder.mkdir(parents=True, exist_ok=True)
-    image = isolation.preflight(image=IMAGE)["details"]["image_id"]
+    preflight = isolation.preflight(image=IMAGE)
+    if not preflight["ok"]:
+        raise RuntimeError("separate hospital worker unavailable")
+    image = preflight["details"]["image_id"]
+    if a.mode == "night":
+        if not a.evidence_root or not a.evidence_root.resolve().is_relative_to(ROOT / "runs"):
+            ap.error("CPU slot requires a local evidence root")
+        checkpoint = a.evidence_root / a.run_id / "night.json"
+        schedule = json.loads(checkpoint.read_bytes())
+        if (
+            schedule["run_id"] != a.run_id
+            or schedule["schedule_plan"]["mode"] != "value"
+            or not any(s["kind"] == "cpu" and s["problem"] == "ihtc_b" for s in schedule["value_slots"])
+        ):
+            ap.error("night CPU search requires an opted-in value schedule")
+        with FileLock(RUNS / "search.lock"):
+            run_cpu_slot(
+                rows, folder, a.evidence_root / a.run_id / "ihtc_b" / "evidence.json", image, a.seconds, a.run_id
+            )
+        return
     errors = []
 
     def run(t):
@@ -219,6 +320,10 @@ def main():
     with FileLock(RUNS / "search.lock"), ThreadPoolExecutor(a.jobs) as pool:
         output = list(pool.map(run, targets))
     print("completed", sum(r is not None for r in output), "failures", errors)
+    if a.mode == "screen":
+        from delivery import hospital_package
+
+        print(hospital_package(folder) or "No certified schedules to package")
     if errors:
         raise SystemExit(1)
 

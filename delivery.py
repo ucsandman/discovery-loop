@@ -14,7 +14,7 @@ def digest(data):
 
 
 def assemble(root, source, sample=False):
-    from publish import _inside, scan_export
+    from publish import _inside
     from problem_loader import load_problem
 
     root = Path(root).resolve()
@@ -36,6 +36,8 @@ def assemble(root, source, sample=False):
         raw = source.read_bytes()
         e = json.loads(raw)
         name = e["problem"]
+        if name == "ihtc_b":
+            return None  # Only an independently certified, freshly compared schedule can be drafted.
         comparative = machine_level(e) == 1
         if name not in PORTFOLIO or not (
             comparative
@@ -62,24 +64,12 @@ def assemble(root, source, sample=False):
             data = f.read_bytes()
             if digest(data) != h:
                 raise ValueError("solution changed")
-            v, payload = plugin.evaluate(str(f), target)
+            v, _ = plugin.evaluate(str(f), target)
             if f.read_bytes() != data:
                 raise ValueError("solution changed during verification")
             if not comparative and not plugin.beats(v, rec.get(target)):
                 raise ValueError("record not beaten")
-            if name == "ihtc_b":
-                row = plugin.TABLE[target]
-                credits.append(
-                    f"{target} started from {row['author']}, {row['url']}. Patient decisions were searched again."
-                )
-                key = f"sol_{target}.json"
-                if key in contents and v >= next(old for t, old, _ in values if t == target):
-                    continue
-                values = [r for r in values if r[0] != target]
-                contents[key] = json.dumps(payload, allow_nan=False).encode()
-                contents[target + ".json"] = (plugin.CACHE / (target + ".json")).read_bytes()
-            else:
-                contents[f"result-{j}.json"] = data
+            contents[f"result-{j}.json"] = data
             values.append((target, v, rec.get(target)))
         if not values or source.read_bytes() != raw:
             raise ValueError("missing or changed evidence")
@@ -108,13 +98,19 @@ def assemble(root, source, sample=False):
         values=values,
         files={k: digest(v) for k, v in contents.items()},
     )
+    return _stage(root, out, manifest, contents)
+
+
+def _stage(root, out, manifest, contents):
+    from publish import _inside, scan_export
+
     for k, v in contents.items():
         scan_export(v.decode("utf8"))
         if Path(k).name != k:
             raise ValueError("unsafe name")
     out.mkdir(parents=True, exist_ok=True)
     for k, v in contents.items():
-        f = _inside(root, "runs/deliveries/" + key + "/" + k)
+        f = _inside(root, (out / k).relative_to(root).as_posix())
         if f.exists():
             if f.read_bytes() != v:
                 raise ValueError("package already exists with different contents")
@@ -126,6 +122,51 @@ def assemble(root, source, sample=False):
         raise ValueError("manifest changed")
     atomic_json(receipt, manifest)
     return out
+
+
+def hospital_package(folder):
+    """Re-certify each saved schedule against today's two references before staging any files."""
+    from problems.ihtc_b import certificate as cert
+    from publish import _inside
+
+    relative = Path(folder).resolve().relative_to(cert.RUNS).as_posix()
+    if not re.fullmatch(r"(screen/[\w-]+|night/[\w-]+/pass-\d+)", relative):
+        raise ValueError("only scored search folders are eligible")
+    folder = _inside(cert.RUNS, relative)
+    contents, credits, values = {}, [], []
+    for path in sorted(folder.glob("*/certificate.json")):
+        t = path.parent.name
+        if t not in cert.TABLE:
+            raise ValueError("unexpected target")
+        path = _inside(folder, t + "/certificate.json")
+        prior = json.loads(path.read_bytes())
+        run = json.loads(_inside(folder, t + "/checkpoint.json").read_bytes())
+        if run != prior["run"] or run["target"] != t or not re.fullmatch(r"schedule-\d+\.json", run["file"]):
+            raise ValueError("checkpoint changed")
+        data = _inside(folder, t + "/" + run["file"]).read_bytes()
+        if digest(data) != run["file_hash"]:
+            raise ValueError("schedule changed")
+        start = prior["start"]
+        proof = cert.certify(start, json.loads(data), run)
+        if proof["solution_hash"] != prior["solution_hash"]:
+            raise ValueError("proof changed")
+        contents[f"sol_{t}.json"] = data
+        contents[f"proof_{t}.json"] = json.dumps(proof, indent=2, allow_nan=False).encode()
+        values.append((t, proof["python"]["cost"], proof["reference"]["best"]))
+        credits.append(proof["claim"] + ". Source " + start["url"])
+    if not values:
+        return None
+    credits.append(
+        "IHTC 2024, Ceschia et al. (2025), https://doi.org/10.1016/j.ordal.2025.200481 . Instances CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ ."
+    )
+    command = "python -m problems.ihtc_b.certificate --package " + relative
+    summary, message = recipient_text({"problem": "ihtc_b"}, values, credits, command, False, False)
+    summary += "\nBoth validators reported zero violations and agreed on each total. Attach only sol_*.json in one email for the day. Recheck on the day you send.\n"
+    contents.update({"SUMMARY.md": summary.encode(), "DRAFT.txt": message.encode()})
+    manifest = dict(day=cert.today(), source=relative, files={k: digest(v) for k, v in contents.items()})
+    key = digest(json.dumps(manifest, sort_keys=True).encode())[:24]
+    out = _inside(cert.RUNS, "packages/" + key)
+    return _stage(cert.RUNS, out, manifest, contents)
 
 
 def verify_package(root, key, require_approval=True):

@@ -32,3 +32,22 @@ The first two are development, the third validation. All are now exposed.
 An independent Docker smoke check at seed 42 and three seconds produced 2150, 2946, 1534.
 The separate published-start lane tied i01 (3842, Venislav Varbanov) and m01
 (3356, Uran Lajçi and Kadri Sylejmani) at that same budget. No new record.
+
+## Lane B certificate search
+
+After the existing worker and official audit, build the separate CP-SAT image and refresh the public starts. The refresh verifies instance hashes, recomputes all costs, stores the raw schedules under runs/ihtc-b/sources and ranks the 60 main cases by relative gap to [published bounds](https://arxiv.org/pdf/2511.04685). These gaps need not be achievable.
+
+    docker build -t discovery-ihtc:local -f problems/ihtc_b/Dockerfile problems/ihtc_b
+    python -m problems.ihtc_b.certificate
+    python scripts/ihtc_search.py calibrate --targets m04 m16 m27 --seconds 30 --jobs 1 --run-id calibration-example
+    python scripts/ihtc_review.py calibrate calibration-example --measure-only
+
+Check recovery before spending more time. For this study each case must regain over 80% of the added cost. A scored example follows. The default targets are the first twelve ranked cases. Choose jobs at or below half the physical cores, capped at six. Each worker gets one CPU. The daytime runner refuses to start a chunk that could overlap the 21:00 cutoff. Repeat the same command with the same source, image and arguments to resume.
+
+    python scripts/ihtc_search.py screen --seconds 600 --jobs 1 --seed 431 --run-id example
+    python scripts/ihtc_review.py screen example --measure-only
+    python -m problems.ihtc_b.certificate --package screen/example
+
+The measurement command rechecks both validators, writes endpoints.csv and neighborhoods.json, and reports final assignment differences against the original. An accepted tie can be the identical assignment. INFEASIBLE for strict neighborhoods means no lower cost in that subproblem. UNKNOWN means CP-SAT did not settle it in the time slice. Omitting --measure-only from the review requests one subscription suggestion and reserves two units from the shared twenty-unit idea ledger.
+
+A strict gain stops work on that instance. A certificate requires agreement with the audited C++ binary, zero hard violations and a lower cost than the start and both fresh public values. The package command repeats these checks. If any reference or solver is unavailable, restore the audited assets before retrying. Keep only the latest valid draft for review. Attach just the raw sol_*.json files together once per day. The summary, signed-off decision to send and public acceptance are separate. Nothing is transmitted. This path cannot promote a solver or establish that it works on unseen instances.

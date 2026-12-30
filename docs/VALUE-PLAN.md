@@ -19,3 +19,11 @@ Scope is one published-start certificate. This follow-up authorizes pushing only
 4. Once one certificate is secured finish the required screen, then stop. Otherwise follow only measured progress, at most six additional hours. Do not buy extra time for pure ties. Use a new neighborhood if the telemetry supports it. After each round request one change from the subscription route, with a shared total limit of 20. Stop on budget or safety cutoff. Never touch the default worker or scheduled tasks.
 
 Calibration repeat damage02 passed before scoring. In 30s, m04 recovered 233/233 at 32.29 subproblems/s, m16 2305/2610 at 20.40/s and m27 5465/6203 at 5.17/s. The variant did not uniformly improve calibration. No solver superiority is inferred.
+
+## Corrective screen | 2026-12-30
+
+The original main01 measurements retain the day-index limitation in the roster-only neighborhood. All 12 used the same archived worker. See docs/ERRORS.md. The corrected roster passed the targeted final-day damage check. The broader damage03 repair recovered 100%, 93.68% and only 64.95% on m04, m16 and m27 respectively, so it did not qualify. Recalibrate with peak-overload selection (damage04) under the same 30-second, one-thread, seed 431 conditions and require >80% recovery on every case.
+
+If calibration passes, replace the affected screen once as main02. Keep the original ranking and budget. Run m27 m16 i07 m18 i12 m04 i17 i15 i27 m20 i21 i08 with one thread, 600 seconds each, six concurrent cases, seeds 431 through 436. Exclude any already-certified case. The corrective run tests the repaired roster and two strict patient neighborhoods. Charge its entire wall time against the six-hour extension ceiling as a precaution. No further search on ties. Stop an instance on its first verified improvement, finish the required breadth and package any verified results. No later than 21:00 local. Do not change scheduled tasks or mode.
+
+Damage04 passed the original threshold before main02. Recovery was 232/233 on m04, 2595/2610 on m16 and 6176/6203 on m27. The calibration review flagged 45 UNKNOWN outcomes in 54 ward calls. Keep the calibrated operator frozen for the corrective screen. A lower timeout rate alone would not establish a better result.

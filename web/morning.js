@@ -149,6 +149,12 @@
     const worked = node("section");
     worked.append(node("h4", "", "What worked"));
     const facts = node("dl", "card-facts");
+    if (slot.kind === "cpu") {
+      facts.append(fact("Published starts", String(slot.work_count ?? 0) + " checked runs"));
+      facts.append(fact("Solver time", Math.round(slot.solver_seconds || 0) + " seconds"));
+      facts.append(fact("Certified improvements", slot.certificates?.join(", ") || "None"));
+      if (slot.package) facts.append(fact("Draft for review", slot.package));
+    }
     if (slot.best) {
       facts.append(fact("Best idea", `${slot.best.idea} (${pct(slot.best.median_gain)} median, ${titleCase(slot.best.status)})`));
     } else if (slot.kind === "research") {
@@ -284,6 +290,14 @@
     for (const [name,row] of Object.entries(brief.value || {})) {
       value.append(node("p","",name+" · "+(row.level == null ? "No verified level" : "Level "+row.level)+" · "+row.beneficiary+
         (row.paused ? " · Value mode paused — "+row.paused : "")+(row.measured_gap ? " · Measured gap" : "")));
+    }
+    for (const [name,row] of Object.entries(brief.value || {})) {
+      if (!(row.paused || row.confirmed_run_ids?.length)) continue;
+      const history = node("details");
+      history.append(node("summary","",name+" · Runs behind the decision"));
+      history.append(node("p","","Historical confirmations · "+(row.confirmed_run_ids?.join(", ") || "None")));
+      history.append(node("p","","Recent resource use · "+(row.recent_run_ids?.join(", ") || "None")));
+      value.append(history);
     }
     if (brief.intake?.length) {
       value.append(node("h2","","Ready for code review"));

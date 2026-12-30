@@ -400,3 +400,7 @@ A new benchmark needs independent input in data/intake/ID.json with metadata (be
 ## Recipient packages
 
 Use python publish.py --sample-package then python publish.py --check-package SAMPLE to exercise the artificial example in runs/deliveries/SAMPLE. Real package directories use evidence hash prefixes. An approved result appears under Ready for you to send on /morning after all hashes and solutions recheck. SUMMARY.md contains the check command, limits and credits. DRAFT.txt is local only. IHTP uses the raw sol_*.json files together. Check the current public table before sending. No mail is sent.
+
+### Published-start hospital search
+
+The [Lane B instructions](problems/ihtc/README.md#lane-b-certificate-search) cover the separate Docker image, calibration, timed search, checkpoints and same-day verification. Use the value preview above to see model allowance separately from CPU minutes. A ready Lane B search can use up to 85% of the night with no model calls. Matrix multiplication is capped at the exploration share. The morning brief distinguishes recent charged runs from historical confirmations. These changes leave trial mode as the default.

@@ -114,6 +114,15 @@ def official(t, solution):
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp)
         binary = (CACHE / "validator").read_bytes()
+        audited = json.loads((CACHE / "audit.json").read_bytes())
+        pinned = json.loads((HERE.parent / "ihtc" / "audit.json").read_bytes())
+        if (
+            audited.get("binary_sha256") != sha(binary)
+            or audited["official_sha256"] != pinned["official_sha256"]
+            or audited["rows"] != pinned["rows"]
+            or audited["mismatches"]
+        ):
+            raise ValueError("validator differs from audit. Run python scripts/ihtc_audit.py")
         (stage / "validator").write_bytes(binary)
         (stage / "validator").chmod(0o555)
         (stage / "instance.json").write_text(json.dumps(instance(t)), encoding="utf8")
@@ -176,12 +185,28 @@ def qualify(start, reference, ours, cpp, day):
 
 def certify(start, solution, run):
     t = start["target"]
+    if (
+        not re.fullmatch("[a-f0-9]{64}", start["solution_hash"])
+        or start["url"] != TABLE[t]["url"]
+        or not start["author"].strip()
+        or not re.fullmatch("[a-f0-9]{64}", run["solver_hash"])
+        or run["threads"] != 1
+        or not isinstance(run["seed"], int)
+        or not 0 < run["elapsed"] <= run["budget"] + 1
+        or run["initial"] != start["cost"]
+    ):
+        raise ValueError("missing or changed search provenance")
+    archive = RUNS / "sources" / (run["solver_hash"] + ".txt")
+    if run["solver_hash"] != sha((archive if archive.exists() else HERE / "lns.py").read_bytes()):
+        raise ValueError("solver changed")
     original = (RUNS / "sources" / (start["solution_hash"] + ".json")).read_bytes()
     if sha(original) != start["solution_hash"] or check(instance(t), json.loads(original))["cost"] != start["cost"]:
         raise ValueError("starting solution changed")
     if run["kind"] != "scored" or run["target"] != t or run["start_hash"] != start["solution_hash"]:
         raise ValueError("invalid search provenance")
     ours = dict(violations=0, **check(instance(t), solution))
+    if ours["cost"] != run["cost"]:
+        raise ValueError("recorded cost changed")
     cpp = official(t, solution)
     reference = refresh(listing()[t])
     claim = qualify(start, reference, ours, cpp, today())
@@ -198,6 +223,16 @@ def certify(start, solution, run):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--package")
+    args = parser.parse_args()
+    if args.package:
+        from delivery import hospital_package
+
+        print(hospital_package(RUNS / args.package) or "No certified schedules to package")
+        raise SystemExit(0)
     rows = snapshot()
     print(
         "fresh", len(rows), "mismatches", [(r["target"], r["cell"], r["cost"]) for r in rows if r["cell"] != r["cost"]]

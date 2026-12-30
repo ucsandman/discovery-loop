@@ -295,12 +295,17 @@ class Repair:
             days = [rng.randrange(self.days)]
         elif kind == "roster":
             h = rng.randrange(self.days * 3)
-            span = rng.choice([1, 1, 2, 3, 4])
+            span = rng.choice([1, 1, 2, 3, 4, 5, 8])
+            # Repair severe excess first. Leave enough random windows for other cost components.
+            excess, peak = max(((v - self.staff[j][n], j) for (j, n), v in self.work.items()), default=(0, h))
+            if excess > 0 and (excess > 10 or rng.random() < 0.25):
+                h = peak
+                span = 1 if excess > 10 else 3
             release = [
-                (r, j) for j in range(h, min(3 * self.days, h + span)) for r in self.rooms if self.occ.get((r, j))
+                (r, j) for j in range(h, min(3 * self.days, h + span)) for r in self.rooms if self.occ.get((r, j // 3))
             ]
         else:
-            joint = kind in ("joint", "overload")
+            joint = kind in ("joint", "overload", "ward")
             anchor = rng.randrange(self.days)
             focus = rng.sample(
                 list(self.rooms), min(len(self.rooms), rng.randint(2, 3) if joint else rng.randint(3, 7))
@@ -313,6 +318,36 @@ class Repair:
                     linked = [r for r in self.rooms if self.nurse.get((r, h)) == n and self.occ.get((r, anchor))]
                     rng.shuffle(linked)
                     focus = (linked + [r for r in focus if r not in linked])[: len(focus)]
+            pivot = None
+            if kind in ("surgeon", "ward"):
+                # Pick a bottleneck first. Uniform rooms rarely share a movable surgery or compatible stay.
+                eligible = [
+                    p for p, a in self.adm.items() if a and (kind == "ward" or a[0] > self.p[p]["surgery_release_day"])
+                ]
+                if not eligible:
+                    return "empty", 0
+                pivot = rng.choice(eligible)
+                start, room, _ = self.adm[pivot]
+                anchor = start
+                if kind == "ward":
+                    anchor = min(self.days - 1, start + rng.randrange(self.p[pivot]["length_of_stay"]))
+                    peers = [
+                        r
+                        for r in self.rooms
+                        if r != room
+                        and self.occ.get((r, anchor))
+                        and self.people[self.occ[r, anchor][0][0]]["gender"] == self.p[pivot]["gender"]
+                    ]
+                    focus = [room] + rng.sample(peers, min(2, len(peers)))
+                else:
+                    surgeon = self.p[pivot]["surgeon_id"]
+                    peers = [
+                        p
+                        for p, a in self.adm.items()
+                        if a and p != pivot and self.p[p]["surgeon_id"] == surgeon and abs(a[0] - start) <= 5
+                    ]
+                    rng.shuffle(peers)
+                    focus = list(dict.fromkeys([room] + [self.adm[p][1] for p in peers[:5]] + focus))[:6]
             vicinity = [
                 p
                 for p, a in self.adm.items()
@@ -320,6 +355,10 @@ class Repair:
             ]
             rng.shuffle(vicinity)
             self.mobile = vicinity[: 4 if joint else 12]
+            if kind == "surgeon":
+                self.mobile = list(dict.fromkeys([pivot] + peers[:6] + vicinity))[:12]
+            elif kind == "ward":
+                self.mobile = list(dict.fromkeys([pivot] + vicinity))[:5]
             if not self.mobile:
                 return "empty", 0
             if kind != "beds":
@@ -329,15 +368,17 @@ class Repair:
             self.fixed = defaultdict(
                 list, {k: [v for v in people if v[0] not in mobile_ids] for k, people in self.occ.items() if people}
             )
-            options, dates, changes = self.admissions(focus, 0 if kind == "beds" else rng.choice([1, 2, 4]))
+            radius = {"beds": 0, "surgeon": 5, "ward": 1}.get(kind, rng.choice([1, 2, 4]))
+            options, dates, changes = self.admissions(focus, radius)
             release = [(r, h) for r, d in changes for h in range(3 * d, 3 * d + 3)]
             days = sorted({d for p, d in dates})
         theaters = self.theater(days, dates, kind == "theater")
-        assign = self.nurses(changes, release, 0 if kind == "roster" else 3 if kind == "joint" else 1)
+        assign = self.nurses(changes, release, {"roster": 0, "joint": 3, "ward": 4, "overload": 3}.get(kind, 1))
         if not self.delta:
             return "empty", 0
         expr = sum(self.delta)
-        self.m.add(expr <= 0)
+        # Demand a strict gain in targeted neighborhoods. Other blocks can still walk across ties.
+        self.m.add(expr <= (-1 if kind in ("ward", "surgeon") else 0))
         self.m.minimize(expr)
         solver = cp.CpSolver()
         solver.parameters.num_workers = 1

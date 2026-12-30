@@ -19,7 +19,6 @@ PORTFOLIO = {
     "miplib": ("MIPLIB maintainers", ""),
     "miplib_open": ("MIPLIB maintainers", ""),
 }
-EXPLORATION = ("ihtc", "ihtc_b")
 
 
 def machine_level(e):
@@ -107,6 +106,7 @@ def ledger(root):
     for name, (person, route) in PORTFOLIO.items():
         proofs = {}
         history = []
+        confirmed_ids = []
         for path in (root / "runs/research").glob(f"*/{name}/evidence.json"):
             try:
                 e = json.loads(path.read_bytes())
@@ -115,8 +115,16 @@ def ledger(root):
                 level = machine_level(e)
                 if level is not None:
                     proofs[level] = path.relative_to(root).as_posix()
-                if e["usage"]["charged"] > 0:
-                    history.append((e.get("finished_at") or "", level is not None, e))
+                    confirmed_ids.append(path.parent.parent.name)
+                if e["usage"]["charged"] > 0 or (e.get("kind") == "cpu" and e.get("solver_seconds", 0) > 0):
+                    history.append(
+                        (
+                            e.get("finished_at") or "",
+                            level is not None or bool(e.get("certificates")),
+                            e,
+                            path.parent.parent.name,
+                        )
+                    )
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue
         for path in (root / "runs/value" / name).glob("*.json"):
@@ -131,12 +139,20 @@ def ledger(root):
         pause = "Five charged runs without a confirmed gain" if len(recent) == 5 and not wins else ""
         gap = any(
             r.get("score", 0) < 0 and not r.get("failed")
-            for _, _, e in recent
+            for _, _, e, _ in recent
             for r in (e.get("development") or {}).get("incumbent", [])
         )
         # Negative verified gap scores in these plugins mean a measured shortfall from a reference.
         gap = gap and name in ("cvrp", "miplib_heur", "matrix_multiplication", "ihtc_b")
+        if name == "ihtc_b" and (root / "runs/ihtc-b/ranking.json").is_file():
+            gap = any(
+                r["best"] > r["lower_bound"] for r in json.loads((root / "runs/ihtc-b/ranking.json").read_bytes())
+            )
+        if pause and any(r[2].get("kind") == "cpu" for r in recent):
+            pause = "Five resource-consuming runs without confirmation or a schedule certificate"
         result[name] = dict(
+            recent_run_ids=[r[3] for r in recent],
+            confirmed_run_ids=sorted(confirmed_ids),
             level=max(proofs, default=None),
             proofs=proofs,
             beneficiary=person,
@@ -144,68 +160,97 @@ def ledger(root):
             paused=pause,
             measured_gap=gap,
             recent_confirmations=wins,
-            charged_runs=len(history),
+            charged_runs=sum(r[2]["usage"]["charged"] > 0 for r in history),
             score=int(bool(person)) + 2 * bool(route) + 2 * gap + 3 * wins + max(proofs, default=0),
         )
     return result
 
 
 def plan(config, root):
+    """Keep the trial untouched. Time is scarce independently of subscription allowance."""
     table = ledger(root)
     cfg = config["night"]
     validation = [s.copy() for s in config["slots"] if s["kind"] == "validation"]
-    minutes = cfg["deadline_minutes"] - sum(s["minutes"] for s in validation)
+    total = cfg["deadline_minutes"]
+    minutes = total - sum(s["minutes"] for s in validation)
     allowance = cfg["budget_usd"]
+    cap = int(total * 0.85)
+    exploration = min(54, int(total * 0.10))
     slots = []
-    fresh = [
-        n
-        for n in EXPLORATION
-        if not table[n]["paused"] and (n != "ihtc_b" or (Path(root) / "tmp/ihtc/audit.json").is_file())
-    ]
-    if fresh:
-        n = min(fresh, key=lambda n: (table[n]["charged_runs"], -table[n]["score"]))
-        slots.append(
-            dict(
-                id=n + "-explore",
-                problem=n,
-                provider="astra",
-                kind="research",
-                minutes=54,
-                research_minutes=44,
-                retro_minutes=10,
-                slot_budget_usd=8,
-                per_call_budget_usd=2,
-                retro_budget_usd=2,
-                iters=4,
-                seed_count=3,
-                development_seeds=3,
-                min_effect=0.0001,
-                time_per_target=10,
-                workers=1,
-            )
-        )
-        minutes -= 54
-        allowance -= 10
-    if minutes < 0 or allowance < 0:
-        raise ValueError("Exploration does not fit the night")
-    for slot in sorted(
-        (s.copy() for s in config["slots"] if s["kind"] == "research"), key=lambda s: -table[s["problem"]]["score"]
-    ):
-        name = slot["problem"]
-        if table[name]["paused"] or any(s["problem"] == name for s in slots):
-            continue
-        cost = slot["slot_budget_usd"] + slot["retro_budget_usd"]
-        if cost > allowance or slot["minutes"] > minutes:
-            continue
-        minutes -= slot["minutes"]
-        allowance -= cost
-        slot["provider"] = slot.get("provider") or "paired"
-        slots.append(slot)
-    for s in slots:
-        s["effective_slot_budget_usd"] = min(s["slot_budget_usd"], cfg["provider_caps_usd"][s["provider"]])
-    return slots + validation, {
-        "mode": "value",
-        "ledger": table,
-        "unassigned_minutes": minutes,
-        "unassigned_allowance": allowance,
+    available = {
+        s["problem"]: s.copy() for s in config["slots"] if s["kind"] == "research" and not table[s["problem"]]["paused"]
     }
+    ready = (Path(root) / "tmp/ihtc/audit.json").is_file() and (Path(root) / "runs/ihtc-b/ranking.json").is_file()
+    cpu = ready and not table["ihtc_b"]["paused"]
+    # With no supporting evidence a matrix experiment can consume only the exploration share.
+    exploratory = available.pop("matrix_multiplication", None)
+    if not table["ihtc"]["paused"] and (not ready or not exploratory):
+        exploratory = dict(
+            id="ihtc-explore",
+            problem="ihtc",
+            provider="astra",
+            kind="research",
+            slot_budget_usd=8,
+            per_call_budget_usd=2,
+            retro_budget_usd=2,
+            iters=4,
+            seed_count=3,
+            development_seeds=3,
+            min_effect=0.0001,
+            time_per_target=10,
+            workers=1,
+        )
+
+    def add_model(slot, duration):
+        nonlocal minutes, allowance
+        charge = slot["slot_budget_usd"] + slot["retro_budget_usd"]
+        if charge > allowance or duration < 2:
+            return
+        slot["provider"] = slot.get("provider") or "paired"
+        slot["effective_slot_budget_usd"] = min(slot["slot_budget_usd"], cfg["provider_caps_usd"][slot["provider"]])
+        slot["minutes"] = duration
+        slot["retro_minutes"] = min(slot.get("retro_minutes", 10), max(1, duration // 5))
+        slot["research_minutes"] = duration - slot["retro_minutes"]
+        minutes -= duration
+        allowance -= charge
+        slots.append(slot)
+
+    if exploratory and minutes >= exploration:
+        add_model(exploratory, exploration)
+    if cpu:
+        available["ihtc_b"] = dict(
+            id="ihtc-b-cpu",
+            problem="ihtc_b",
+            kind="cpu",
+            slot_budget_usd=0,
+            retro_budget_usd=0,
+            per_call_budget_usd=0,
+            effective_slot_budget_usd=0,
+            workers=1,
+            finalize_minutes=1,
+        )
+
+    def priority(n):
+        return (bool(table[n]["route"]), table[n]["score"], n == "ihtc_b")
+
+    for name in sorted(available, key=priority, reverse=True):
+        slot = available[name]
+        duration = min(minutes, cap)
+        if duration < 2:
+            break
+        if slot["kind"] == "cpu":
+            slots.append(dict(slot, minutes=duration, research_minutes=duration, retro_minutes=0))
+            minutes -= duration
+        else:
+            add_model(slot, duration)
+    return slots + validation, dict(
+        mode="value",
+        ledger=table,
+        maximum_share=0.85,
+        exploration_minutes=exploration,
+        cpu_only_minutes=sum(s["minutes"] for s in slots if s["kind"] == "cpu"),
+        model_allowance=cfg["budget_usd"] - allowance,
+        unassigned_minutes=minutes,
+        unassigned_allowance=allowance,
+        reason="Unproven matrix search is exploration only. Ranked work uses at most 85% per problem. CPU repair spends zero model units.",
+    )

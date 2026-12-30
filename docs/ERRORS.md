@@ -143,3 +143,7 @@ Preview and live task state were kept separate until operator authorization. App
 ## 2026-12-30 | Differential checks
 
 The C++ validator aborts while parsing an off-duty assignment. Check that specific diagnostic for the duty case. A crash or a missing total in any other case fails the audit.
+
+## 2026-12-30 | Roster window indexing
+
+The first published-start screen keyed occupied rooms by day but looked them up with a shift number for the roster-only move. This restricted that neighborhood to early shifts. Other moves and both independent validators used day indices correctly. Convert each shift to its day before filtering rooms. Add a last-day damage check to calibration. On m04 the corrected roster alone recovered 3341 to 3274 in 11.94 seconds. An unchanged benchmark cost never proves full neighborhood coverage.

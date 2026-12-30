@@ -140,6 +140,7 @@ def audit():
         raise ValueError("incomplete audit")
     report = {
         "official_sha256": hashlib.sha256((CACHE / "IHTP_Validator.cc").read_bytes()).hexdigest(),
+        "binary_sha256": hashlib.sha256((CACHE / "validator").read_bytes()).hexdigest(),
         "rows": rows,
         "mismatches": mismatches,
     }

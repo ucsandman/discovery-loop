@@ -20,7 +20,7 @@ Keep the CLI and JSON contract. Try patient admission, room, theater and nurse c
 The worker provides verify.check(instance, solution), returning cost and components or raising ValueError.
 This is a published-start benchmark, never a generalization claim."""
 SUBMIT_NOTE = "Credit original solution authors with every improvement."
-RELEASE_VALIDATION_SUPPORTED = True
+RELEASE_VALIDATION_SUPPORTED = False
 
 
 def records_load():
@@ -53,8 +53,8 @@ def validate_release(path, t, *, record=None):
     if record is not None and record != b:
         raise ValueError("record differs from frozen solution")
     return {
-        "ok": beats(v, b),
-        "supported": True,
+        "ok": False,
+        "supported": False,
         "metrics": {"obj": v, "record": b},
-        "error": None if v < b else "no improvement",
+        "error": "A frozen score cannot authorize release. Use the Lane B schedule certificate.",
     }

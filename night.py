@@ -445,8 +445,18 @@ def _preflight(config, slots, provider_check=None, sandbox_check=None):
 
     transports = {"anthropic": "fable", "openai": "astra"}
     required_families = _routing_families(config, slots)
-    providers = provider_check(providers=tuple(transports[family] for family in sorted(required_families)))
+    cpu_work = any(slot.get("kind") == "cpu" for slot in slots)
+    providers = (
+        provider_check(providers=tuple(transports[family] for family in sorted(required_families)))
+        if required_families or not cpu_work
+        else {"ok": True, "details": {}}
+    )
     sandbox = sandbox_check(root=HERE)
+    if cpu_work and sandbox.get("ok") is True:
+        from scripts.ihtc_search import IMAGE
+
+        hospital = sandbox_check(root=HERE, image=IMAGE)
+        sandbox = {**sandbox, "hospital": hospital, "ok": hospital.get("ok") is True}
     details = providers.get("details", {}) if isinstance(providers, dict) else {}
     available = {family for family in required_families if details.get(transports[family], {}).get("ok") is True}
     # Lightweight test doubles and older preflight integrations returned only
@@ -455,7 +465,7 @@ def _preflight(config, slots, provider_check=None, sandbox_check=None):
     if providers.get("ok") is True and not details:
         available = set(required_families)
     return {
-        "ok": bool(available) and sandbox.get("ok") is True,
+        "ok": (bool(available) or cpu_work) and sandbox.get("ok") is True,
         "providers": providers,
         "sandbox": sandbox,
         "required_families": sorted(required_families),
@@ -527,6 +537,21 @@ def _research_command(
     deadline=None,
     mission_path=None,
 ):
+    if slot["kind"] == "cpu":
+        if slot["problem"] != "ihtc_b" or slot.get("slot_budget_usd") != 0:
+            raise ValueError("unsupported CPU slot")
+        return [
+            sys.executable,
+            "-u",
+            str(ROOT / "scripts" / "ihtc_search.py"),
+            "night",
+            "--seconds",
+            str(max(1, int(minutes * 60))),
+            "--run-id",
+            run_id,
+            "--evidence-root",
+            str(evidence_root),
+        ]
     command = [
         sys.executable,
         "-u",
@@ -1042,7 +1067,8 @@ def run_night(
                 assert_transition(status["status"], NightState.PAUSED)
                 status["status"] = NightState.PAUSED.value
                 break
-            if slot_id in disabled_slot_ids:
+            no_model = value_mode and slot["kind"] == "research" and not checks.get("available_families")
+            if slot_id in disabled_slot_ids or no_model:
                 append_attempt(
                     status.setdefault("slots", []),
                     {
@@ -1051,14 +1077,16 @@ def run_night(
                         "kind": slot["kind"],
                         "provider": slot.get("provider"),
                         "status": SlotState.SKIPPED.value,
-                        "reason": "mission_disabled_by_user",
+                        "reason": "provider_unavailable" if no_model else "mission_disabled_by_user",
                         "started_at": _iso(),
                         "finished_at": _iso(),
                         "stages": {},
                     },
                 )
                 status["limitations"].append(
-                    f"{slot['problem']} research skipped because its admitted mission is disabled"
+                    f"{slot['problem']} skipped: no subscription route"
+                    if no_model
+                    else f"{slot['problem']} research skipped because its admitted mission is disabled"
                 )
                 heartbeat()
                 continue
@@ -1083,11 +1111,21 @@ def run_night(
                 }
             append_attempt(status.setdefault("slots", []), record)
             heartbeat()
-            slot_deadline = min(deadline, time.time() + 60 * float(slot["minutes"]))
+            planned_minutes = float(slot["minutes"])
+            if value_mode and slot["kind"] == "cpu":
+                # Reclaim early finishes without taking the remaining slots' reservations.
+                reserved = sum(s["minutes"] for s in slots[slots.index(slot) + 1 :])
+                free = (deadline - time.time()) / 60 - reserved
+                planned_minutes = max(
+                    planned_minutes, min(free, config["night"]["deadline_minutes"] * schedule_plan["maximum_share"])
+                )
+            slot_deadline = min(deadline, time.time() + 60 * planned_minutes)
             retro_seconds = 60 * float(slot.get("retro_minutes", 0))
             research_deadline = min(
                 slot_deadline - retro_seconds,
-                time.time() + 60 * float(slot.get("research_minutes", slot["minutes"])),
+                time.time()
+                + 60
+                * (planned_minutes if slot["kind"] == "cpu" else float(slot.get("research_minutes", slot["minutes"]))),
             )
             loop_deadline = _loop_deadline(
                 research_deadline, time.time(), 60 * float(slot.get("finalize_minutes", FINALIZE_MARGIN_SECONDS / 60))
