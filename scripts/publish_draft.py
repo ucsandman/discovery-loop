@@ -195,6 +195,29 @@ def recipient_text(evidence, values, credits, command, sample, comparative):
     if name == "ihtc_b":
         subject = "IHTP-UB - Wes"
         route = "eugenia.zanazzo@uniud.it"
+        if not sample:
+            reports = []
+            for t, v, best in values:
+                author = " ".join(evidence["starts"][t].split())
+                reports.append(
+                    f"For {t}, I started from the published solution by {author}. "
+                    f"The official validator gives sol_{t}.json a cost of {v:,} with zero violations, "
+                    f"down from {best:,}."
+                )
+            attachment = "the attached schedule" if len(values) == 1 else "the attached schedules"
+            intro = f"Hi Eugenia,\n\nCould you check {attachment} for the IHTP upper-bound table?"
+            body = "\n\n".join(reports)
+            summary = (
+                f"# IHTP schedule review, {evidence['day']}\n\n{body}\n\n"
+                "Only the attached instance results are covered. These are synthetic benchmarks. "
+                "There is no claim about general solver performance or clinical use.\n\n"
+                f"Recheck in the original checkout with the benchmark cache and Docker.\n\n    {command}\n\n{credit}\n"
+            )
+            return summary, (
+                f"Draft only\nTo: {route}\nSubject: {subject}\n\n{intro}\n\n{body}\n\n"
+                "Thanks,\nWes\n\nIHTC 2024 benchmark and original schedules, https://ihtc2024.github.io/ihtp/index.html\n"
+                "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\n"
+            )
         intro = "Hi Eugenia,\n\nI’ve attached the JSON schedules together for your validator."
     else:
         subject = f"{name} benchmark results for review"

@@ -84,6 +84,7 @@ def test_window_and_checkpoint(tmp_path, monkeypatch):
     seeds = []
 
     def execute(image, t, s, seconds, seed, *args):
+        assert image == "image" and t == "i01"
         seeds.append(seed)
         if len(seeds) == 2:
             raise TimeoutError("interrupted")
@@ -105,6 +106,7 @@ def test_cpu_slot_records_real_work_without_model(tmp_path, monkeypatch):
 
     def simulated(row, group, budget, seed, image, calibration, kinds, night):
         assert night and not calibration and budget <= 600
+        assert group == tmp_path / "pass-0" and image == "image" and kinds == search.KINDS
         return dict(seed=seed, cost=10, elapsed=55, subproblems=32, initial=10)
 
     monkeypatch.setattr(search, "one", simulated)
@@ -232,3 +234,28 @@ def test_night_can_run_cpu_and_validation_during_provider_outage(tmp_path, monke
     assert jobs == ["ihtc_b", "pglib_opf"]
     assert status["slots"][0]["reason"] == "provider_unavailable"
     assert status["slots"][1]["status"] == "completed" and status["budget_used_api_equivalent"] == 0
+
+
+def test_empty_screen_and_legacy_evidence_cannot_authorize_a_schedule(tmp_path, monkeypatch):
+    monkeypatch.setattr(cert, "RUNS", tmp_path / "runs/ihtc-b")
+    screen = cert.RUNS / "screen/example"
+    screen.mkdir(parents=True)
+    assert delivery.hospital_package(screen) is None
+    with pytest.raises(ValueError, match="scored"):
+        delivery.hospital_package(cert.RUNS / "calibrate/example")
+    legacy = tmp_path / "runs/research/example/ihtc_b/evidence.json"
+    atomic_json(legacy, dict(problem="ihtc_b", confirmed=True, publishable=True, claim_type="benchmark_record"))
+    assert delivery.assemble(tmp_path, legacy) is None
+    assert delivery.ready(tmp_path) == []
+
+
+def test_organizer_draft_credits_each_start_once():
+    from scripts.publish_draft import recipient_text
+
+    evidence = dict(problem="ihtc_b", day="2026-12-30", starts={"i01": "Example A", "m04": "Example B"})
+    summary, message = recipient_text(evidence, [("i01", 9, 10), ("m04", 999, 1000)], [], "recheck", False, False)
+    assert "2026-12-30" in summary and "recheck" in summary
+    assert message.count("Subject: IHTP-UB - Wes") == 1
+    assert message.count("Example A") == message.count("Example B") == 1
+    assert "sol_i01.json" in message and "sol_m04.json" in message
+    assert "zero violations" in message and "down from 1,000" in message

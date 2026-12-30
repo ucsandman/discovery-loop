@@ -133,7 +133,7 @@ def hospital_package(folder):
     if not re.fullmatch(r"(screen/[\w-]+|night/[\w-]+/pass-\d+)", relative):
         raise ValueError("only scored search folders are eligible")
     folder = _inside(cert.RUNS, relative)
-    contents, credits, values = {}, [], []
+    contents, credits, values, starts = {}, [], [], {}
     for path in sorted(folder.glob("*/certificate.json")):
         t = path.parent.name
         if t not in cert.TABLE:
@@ -153,6 +153,7 @@ def hospital_package(folder):
         contents[f"sol_{t}.json"] = data
         contents[f"proof_{t}.json"] = json.dumps(proof, indent=2, allow_nan=False).encode()
         values.append((t, proof["python"]["cost"], proof["reference"]["best"]))
+        starts[t] = start["author"]
         credits.append(proof["claim"] + ". Source " + start["url"])
     if not values:
         return None
@@ -160,7 +161,9 @@ def hospital_package(folder):
         "IHTC 2024, Ceschia et al. (2025), https://doi.org/10.1016/j.ordal.2025.200481 . Instances CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ ."
     )
     command = "python -m problems.ihtc_b.certificate --package " + relative
-    summary, message = recipient_text({"problem": "ihtc_b"}, values, credits, command, False, False)
+    summary, message = recipient_text(
+        {"problem": "ihtc_b", "starts": starts, "day": cert.today()}, values, credits, command, False, False
+    )
     summary += "\nBoth validators reported zero violations and agreed on each total. Attach only sol_*.json in one email for the day. Recheck on the day you send.\n"
     contents.update({"SUMMARY.md": summary.encode(), "DRAFT.txt": message.encode()})
     manifest = dict(day=cert.today(), source=relative, files={k: digest(v) for k, v in contents.items()})

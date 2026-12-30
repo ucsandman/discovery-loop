@@ -27,3 +27,11 @@ The original main01 measurements retain the day-index limitation in the roster-o
 If calibration passes, replace the affected screen once as main02. Keep the original ranking and budget. Run m27 m16 i07 m18 i12 m04 i17 i15 i27 m20 i21 i08 with one thread, 600 seconds each, six concurrent cases, seeds 431 through 436. Exclude any already-certified case. The corrective run tests the repaired roster and two strict patient neighborhoods. Charge its entire wall time against the six-hour extension ceiling as a precaution. No further search on ties. Stop an instance on its first verified improvement, finish the required breadth and package any verified results. No later than 21:00 local. Do not change scheduled tasks or mode.
 
 Damage04 passed the original threshold before main02. Recovery was 232/233 on m04, 2595/2610 on m16 and 6176/6203 on m27. The calibration review flagged 45 UNKNOWN outcomes in 54 ward calls. Keep the calibrated operator frozen for the corrective screen. A lower timeout rate alone would not establish a better result.
+
+## Review handoff | 2026-12-30
+
+1. Done. Draft PR 13 targets master. The trial configuration, normal evaluation gate and default Docker image remain unchanged by this follow-up.
+2. Done. Lane B now uses a strict, two-validator certificate. Rescan the public sources and rebuild the local package with python -m problems.ihtc_b.certificate --package screen/main02 before submission.
+3. Done. The separate hospital image and damage04 passed calibration. The search checks the incremental cost every ten attempts, after a gain and on exit. Host verification covers every saved chunk.
+4. Done. Both screens completed 12 cases without worker failures. Both validators checked every endpoint. The precommitted stop rule ended the search. Six subscription reviews charged 12 of 20 units. Results and credits are local in runs/ihtc-b/screen/main02/endpoints.csv, neighborhoods.json and the per-instance proof files. The review suggested a smaller two-room exchange to reduce unresolved ward attempts. No further search in this session. No external submission or acceptance.
+5. Done. Full 540-minute previews in both modes. See docs/DECISIONS.md. The opt-in preview separates CPU time from model units. The brief lists the historical confirmations and recent spending window separately. Value mode remains off.

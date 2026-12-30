@@ -151,3 +151,9 @@ The scheduling change supersedes the idle-time rule above. Leave the default tri
 The morning brief lists all confirmed run IDs separately from the last five resource-consuming runs. A hospital schedule certificate counts as progress for allocation, never as a statistical confirmation or evidence of adoption. One local draft groups the certified JSON schedules from a screen. Recheck the exact files, solver, audited binary and current references when rebuilding. Keep the frozen statistical workflow closed to Lane B publication, including legacy evidence.
 
 The first six cases showed no changed admission dates after 400 seconds. The corrected search targets two bottlenecks directly. Select related delayed operations by surgeon or overlapping stays of the same gender by ward. These neighborhoods require strict improvement. Retain neutral steps elsewhere. The calibration review suggested longer roster windows. Include spans of five to eight shifts alongside short spans.
+
+## 2026-12-30 | Draft evidence stays local
+
+Keep the precise scored results, organizer draft, attachments and validator transcripts in the ignored runs tree until the operator submits them. The review branch is public. It contains the method, benchmark sources, calibration measurements and tests. The operator can regenerate the local package with the exact command in its summary. Use the requested IHTP-UB subject, name the starting author for each attached schedule and group the day's submissions. Only an external reply or a table entry can establish acceptance.
+
+For the 2026-12-30 dry runs the default trial plans CVRP 210, MIPLIB 210, matrix 90 and PGLib validation 30, reserving 105 units. The opt-in preview plans matrix 54, published-start CPU work 456 and PGLib validation 30, reserving 15 units. Validate future previews against the current ledger, since the evidence changes over time.
