@@ -274,6 +274,11 @@
       return;
     }
     renderMasthead(brief);
+    const send = node("section","brief-section");
+    send.append(node("h2","","Ready for you to send"));
+    if (!brief.deliveries?.length) send.append(node("p","empty","No approved, verified packages."));
+    for (const row of brief.deliveries || []) send.append(node("p","",row.problem+" · "+row.folder+" · Open SUMMARY.md and DRAFT.txt"));
+    byId("main").append(send);
     const value = node("section","brief-section");
     value.append(node("h2","","Value evidence and pauses"));
     for (const [name,row] of Object.entries(brief.value || {})) {

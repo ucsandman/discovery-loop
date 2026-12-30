@@ -86,3 +86,6 @@ _.STATUS_PATH
 
 _.run_solver  # loop.py imports the isolated worker lazily
 _.INFO  # plugin target descriptions for the loop
+
+_.candidates  # publish.candidates is exercised by the separate publication tests
+_.generate  # scripts.publish_draft.generate is called from the existing publication workflow

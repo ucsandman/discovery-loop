@@ -133,3 +133,7 @@ Keep trial planning unchanged. Value mode reserves 54 minutes and 10 units for t
 ## 2026-12-30 | Admission
 
 The runner cannot load runs/quarantine. Use static independent reference data and fresh workers for each role. Only the reviewed change placing files in problems, registering staged inputs and adding the approved slot can enable a new mission. New reference fixtures stay outside the draft. UHHC data is CC BY 4.0 and its separate toolbox is Apache-2.0. No channel inviting schedule improvements was identified in either README. Require that evidence before offering review.
+
+## 2026-12-30 | Delivery
+
+Draft locally on a confirmed matched win or a release-eligible record. Retain existing approval and publication requirements. Show only approved, rechecked packages on the morning page. The hospital recipient requests raw JSON in one message, subject IHTP-UB - [NAME_TO_CREDIT]. Use Wes as the draft credit. Keep samples outside the approval queue.

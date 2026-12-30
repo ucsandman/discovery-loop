@@ -2600,6 +2600,14 @@ def run_research(
         with FileLock(os.path.join(loop.best, ".promotion.lock")):
             _atomic_copy(promotion_candidate, loop.champ)
             atomic_json(os.path.join(loop.best, "confirmation.json"), provenance)
+    if evidence["confirmed"] and (evidence["publishable"] or evidence.get("external", {}).get("status") == "matched"):
+        from delivery import assemble
+
+        try:
+            assemble(root, evidence_path)
+        except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
+            # Keep the hashed promotion evidence immutable. Report packaging failures separately.
+            atomic_json(os.path.join(run_dir, "delivery-error.json"), {"error": type(exc).__name__})
     return evidence
 
 
