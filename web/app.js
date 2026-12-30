@@ -490,6 +490,7 @@
       : `${routing.formal_trial_eligible ? "Clean formal routing" : "Operational routing excluded from clean ratios"} · models ${countText(routing.actual_model_calls)} · families ${countText(routing.actual_family_calls)}${Object.keys(routing.failure_reasons || {}).length ? ` · failures ${countText(routing.failure_reasons)}` : ""}`;
     const dl = node("dl");
     dl.append(finding("Claim", description));
+    dl.append(finding("Existing tools", item.comparison_summary || "not compared with existing tools"));
     if (item.raw?.mission) {
       const mission = item.raw.mission;
       dl.append(finding("Mission", `${mission.source_title || mission.source_problem_id}. ${mission.beneficiary || ""}`));

@@ -121,3 +121,7 @@ The two new ladders are proxies and are labelled as such in their docstrings, pr
 ## 2026-12-30 | IHTP
 
 Separate plugin IDs isolate starts, histories, staging and claims. Lane A uses three official-generator draws after seed construction. They become exposed after use. Lane B freezes authors, files and costs separately. Keep third-party solutions out of Git. Generator and validator are research tools only.
+
+## 2026-12-30 | Free comparisons
+
+Use one comparator registry and the existing confirmation matrix. Reserve three solver passes for CVRP too. A public record and equal-compute superiority are separate claims. Published IHTP solutions have unknown compute. Lane A has no verified independent packaged comparator. A copy of the seed would not provide that evidence.

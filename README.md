@@ -382,3 +382,7 @@ for agent-generated algorithms, and verify on both official practice sizes.
 ## Hospital benchmark
 
 See [IHTP setup, credits and evidence](problems/ihtc/README.md).
+
+## Comparisons
+
+Rebuild the worker with the setup command above for PyVRP 0.14.1. Confirmation runs PyVRP on the staged CVRPLIB file with nearest-integer rounding or fresh HiGHS on MIPLIB heuristics, with matching budgets, seeds and a four CPU container limit. Select an evidence row to see Existing tools. Reference-only IHTP costs cannot earn level 1.

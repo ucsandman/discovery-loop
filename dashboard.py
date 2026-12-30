@@ -366,7 +366,10 @@ class DashboardApp:
             retro = _safe_read(path.with_name("retro.json"), {})
             if not isinstance(retro, dict):
                 retro = {}
+            from free_tools import summarize as comparison_summary
+
             normalized = {
+                "comparison_summary": comparison_summary(data),
                 "run_id": data.get("run_id", path.parent.parent.name),
                 "problem": data.get("problem", path.parent.name),
                 "provider": data.get("provider", "unknown"),
