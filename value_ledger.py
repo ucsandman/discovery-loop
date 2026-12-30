@@ -218,15 +218,19 @@ def plan(config, root):
     if exploratory and minutes >= exploration:
         add_model(exploratory, exploration)
     if cpu:
+        from scripts.ihtc_search import cpu_jobs
+
+        fraction = cfg.get("cpu_fraction", 0.5)
         available["ihtc_b"] = dict(
             id="ihtc-b-cpu",
+            cpu_fraction=fraction,
             problem="ihtc_b",
             kind="cpu",
             slot_budget_usd=0,
             retro_budget_usd=0,
             per_call_budget_usd=0,
             effective_slot_budget_usd=0,
-            workers=1,
+            workers=cpu_jobs(fraction),
             finalize_minutes=1,
         )
 

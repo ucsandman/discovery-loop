@@ -2,6 +2,7 @@
 
 import hashlib
 import html
+from http.client import HTTPException
 import json
 import re
 import subprocess
@@ -32,13 +33,19 @@ def today():
 
 def download(url):
     req = urllib.request.Request(url, headers={"Cache-Control": "no-cache", "Pragma": "no-cache"})
-    with urllib.request.urlopen(req, timeout=35) as r:
-        if r.url != url or parsedate_to_datetime(r.headers["Date"]).astimezone().date().isoformat() != today():
-            raise ValueError("stale or redirected source")
-        data = r.read(4_000_001)
-        if len(data) > 4_000_000:
-            raise ValueError("oversized response")
-        return data
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            if (
+                r.url != url
+                or parsedate_to_datetime(r.headers.get("Date", "")).astimezone().date().isoformat() != today()
+            ):
+                raise ValueError("stale or redirected source")
+            data = r.read(4_000_001)
+            if len(data) > 4_000_000:
+                raise ValueError("oversized response")
+            return data
+    except HTTPException as exc:
+        raise OSError("incomplete public reference response") from exc
 
 
 def listing():
@@ -84,6 +91,8 @@ def refresh(row):
     h = sha(raw)
     location = RUNS / "sources" / (h + ".json")
     location.parent.mkdir(exist_ok=True, parents=True)
+    if location.exists() and sha(location.read_bytes()) != h:
+        raise ValueError("cached solution hash mismatch")
     if not location.exists():
         location.write_bytes(raw)
     cost = verified["cost"]
@@ -183,6 +192,18 @@ def qualify(start, reference, ours, cpp, day):
     return f"improved solution for instance {start['target']}, starting from the solution by {start['author']}"
 
 
+def sent_cost(t):
+    """The operator's local receipt excludes duplicates, including cost-neutral rewrites."""
+    ceiling = float("inf")
+    for p in (RUNS / "submissions").glob("*.json"):
+        receipt = json.loads(p.read_bytes())
+        if receipt.get("instance") == t and str(receipt.get("status", "")).startswith(
+            ("sent", "accepted", "submitted")
+        ):
+            ceiling = min(ceiling, int(receipt["candidate"]))
+    return ceiling
+
+
 def certify(start, solution, run):
     t = start["target"]
     if (
@@ -193,9 +214,20 @@ def certify(start, solution, run):
         or run["threads"] != 1
         or not isinstance(run["seed"], int)
         or not 0 < run["elapsed"] <= run["budget"] + 1
-        or run["initial"] != start["cost"]
+        or run["initial"] != run.get("continuation", start)["cost"]
     ):
         raise ValueError("missing or changed search provenance")
+    if "continuation" in run:
+        parent = run["continuation"]
+        if (
+            not re.fullmatch("[a-f0-9]{64}", parent["sha256"])
+            or not parent["origin"]
+            or not run["cost"] <= parent["cost"] < start["cost"]
+        ):
+            raise ValueError("invalid continuation")
+        data = (RUNS / "sources" / (parent["sha256"] + ".json")).read_bytes()
+        if sha(data) != parent["sha256"] or check(instance(t), json.loads(data))["cost"] != parent["cost"]:
+            raise ValueError("continuation changed")
     archive = RUNS / "sources" / (run["solver_hash"] + ".txt")
     if run["solver_hash"] != sha((archive if archive.exists() else HERE / "lns.py").read_bytes()):
         raise ValueError("solver changed")
@@ -210,6 +242,8 @@ def certify(start, solution, run):
     cpp = official(t, solution)
     reference = refresh(listing()[t])
     claim = qualify(start, reference, ours, cpp, today())
+    if ours["cost"] >= sent_cost(t):
+        raise ValueError("already sent or superseded by a sent schedule")
     return dict(
         claim=claim,
         scope="single published-start schedule only",
@@ -231,7 +265,13 @@ if __name__ == "__main__":
     if args.package:
         from delivery import hospital_package
 
-        print(hospital_package(RUNS / args.package) or "No certified schedules to package")
+        issues = []
+        out = hospital_package(RUNS / args.package, issues)
+        for reason in issues:
+            print(reason)
+        print(out or "No certified schedules to package")
+        if issues:
+            raise SystemExit(1)
         raise SystemExit(0)
     rows = snapshot()
     print(

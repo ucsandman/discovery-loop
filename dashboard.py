@@ -398,11 +398,13 @@ class DashboardApp:
         from problem_intake import review_queue
         from delivery import ready
 
+        withheld = []
         return {
             "generated_at": _utc_now(),
             "value": ledger(self.root),
             "intake": review_queue(self.root),
-            "deliveries": ready(self.root),
+            "deliveries": ready(self.root, withheld),
+            "withheld_deliveries": withheld,
             **_sanitize(build_brief(self.root), self.root),
         }
 

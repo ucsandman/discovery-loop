@@ -295,10 +295,10 @@ class Repair:
             days = [rng.randrange(self.days)]
         elif kind == "roster":
             h = rng.randrange(self.days * 3)
-            span = rng.choice([1, 1, 2, 3, 4, 5, 8])
+            span = rng.choice([1, 1, 1, 2, 2, 3, 4])
             # Repair severe excess first. Leave enough random windows for other cost components.
             excess, peak = max(((v - self.staff[j][n], j) for (j, n), v in self.work.items()), default=(0, h))
-            if excess > 0 and (excess > 10 or rng.random() < 0.25):
+            if excess > 0 and rng.random() < (0.50 if excess > 10 else 0.12):
                 h = peak
                 span = 1 if excess > 10 else 3
             release = [
@@ -331,14 +331,10 @@ class Repair:
                 anchor = start
                 if kind == "ward":
                     anchor = min(self.days - 1, start + rng.randrange(self.p[pivot]["length_of_stay"]))
-                    peers = [
-                        r
-                        for r in self.rooms
-                        if r != room
-                        and self.occ.get((r, anchor))
-                        and self.people[self.occ[r, anchor][0][0]]["gender"] == self.p[pivot]["gender"]
-                    ]
-                    focus = [room] + rng.sample(peers, min(2, len(peers)))
+                    peers = [r for r in self.rooms if r != room and self.occ.get((r, anchor))]
+                    if not peers:
+                        return "empty", 0
+                    focus = [room, rng.choice(peers)]
                 else:
                     surgeon = self.p[pivot]["surgeon_id"]
                     peers = [
@@ -358,22 +354,31 @@ class Repair:
             if kind == "surgeon":
                 self.mobile = list(dict.fromkeys([pivot] + peers[:6] + vicinity))[:12]
             elif kind == "ward":
-                self.mobile = list(dict.fromkeys([pivot] + vicinity))[:5]
+                # Keep dates, theaters and admissions fixed. Free both rooms across entire overlapping stays.
+                self.mobile = [p for r in focus for p, _ in self.occ[r, anchor] if p in self.p]
             if not self.mobile:
                 return "empty", 0
-            if kind != "beds":
+            if kind not in ("beds", "ward"):
                 deferred = [p for p, a in self.adm.items() if not a and self.p[p]["surgery_release_day"] <= anchor]
                 self.mobile += rng.sample(deferred, min(len(deferred), 1 if joint else 3))
             mobile_ids = frozenset(self.mobile)
             self.fixed = defaultdict(
                 list, {k: [v for v in people if v[0] not in mobile_ids] for k, people in self.occ.items() if people}
             )
-            radius = {"beds": 0, "surgeon": 5, "ward": 1}.get(kind, rng.choice([1, 2, 4]))
+            radius = {"beds": 0, "surgeon": 5, "ward": 0}.get(kind, rng.choice([1, 2, 4]))
             options, dates, changes = self.admissions(focus, radius)
             release = [(r, h) for r, d in changes for h in range(3 * d, 3 * d + 3)]
-            days = sorted({d for p, d in dates})
+            if kind == "ward":
+                for opts in options.values():
+                    self.m.add(sum(opts.values()) == 1)
+                self.m.add(
+                    sum(v for p, opts in options.items() for (_, room), v in opts.items() if self.adm[p][1] != room)
+                    >= 1
+                )
+            else:
+                days = sorted({d for p, d in dates})
         theaters = self.theater(days, dates, kind == "theater")
-        assign = self.nurses(changes, release, {"roster": 0, "joint": 3, "ward": 4, "overload": 3}.get(kind, 1))
+        assign = self.nurses(changes, release, {"roster": 0, "joint": 3, "ward": 2, "overload": 3}.get(kind, 1))
         if not self.delta:
             return "empty", 0
         expr = sum(self.delta)
@@ -398,10 +403,11 @@ class Repair:
         if change == 0 and rng.random() < 0.5:
             return "tie", 0
         for p, opts in options.items():
+            previous = self.adm[p]
             self.adm[p] = None
             for (d, r), v in opts.items():
                 if solver.value(v):
-                    self.adm[p] = (d, r, None)
+                    self.adm[p] = (d, r, previous[2] if kind == "ward" else None)
         for (p, d), opts in theaters.items():
             for t, v in opts.items():
                 if solver.value(v):
@@ -410,6 +416,22 @@ class Repair:
             self.nurse[k] = next(n for n, v in opts.items() if solver.value(v))
         self.rebuild()
         return "gain" if change < 0 else "accepted_tie", -change
+
+
+def next_move(kinds, moves):
+    """Target shares of solver time, not counts of unequally expensive subproblems."""
+    for kind in kinds:
+        if not moves[kind]["steps"]:
+            return kind
+    # A small starting preference for cheap roster and theater repair decays with observations.
+    rates = {
+        k: (moves[k]["gain_units"] + {"roster": 0.25, "theater": 0.025}.get(k, 0)) / (moves[k]["seconds"] + 15)
+        for k in kinds
+    }
+    total = sum(rates.values())
+    remaining = 1 - 0.025 * len(kinds)
+    weights = {k: 0.025 + remaining * (v / total if total else 1 / len(kinds)) for k, v in rates.items()}
+    return min(kinds, key=lambda k: moves[k]["seconds"] / weights[k])
 
 
 def main():
@@ -427,10 +449,10 @@ def main():
     cost = check(i, s)["cost"]
     moves = defaultdict(Counter)
     checks = 0
-    kinds = settings["neighborhoods"]
+    kinds = list(dict.fromkeys(settings["neighborhoods"]))
     n = 0
     while time.monotonic() < end - 0.12:
-        kind = kinds[n % len(kinds)]
+        kind = next_move(kinds, moves)
         before = time.monotonic()
         result, gain = state.solve(kind, settings["slice"], end - 0.05)
         cost -= gain
@@ -444,7 +466,7 @@ def main():
             if cost != actual:
                 raise ValueError(f"{kind} mismatch at {n}: {cost} vs {actual}")
             checks += 1
-            if cost < settings["stop_below"]:
+            if gain and cost < settings["stop_below"]:
                 break
     final = state.export()
     actual = check(i, final)["cost"]

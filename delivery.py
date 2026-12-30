@@ -1,4 +1,4 @@
-"""Create local recipient files. No network, dynamic imports from drafts, or send capability."""
+"""Create local recipient files. Only the trusted hospital reference is fetched. Nothing is sent."""
 
 import hashlib
 import json
@@ -124,32 +124,64 @@ def _stage(root, out, manifest, contents):
     return out
 
 
-def hospital_package(folder):
-    """Re-certify each saved schedule against today's two references before staging any files."""
+def hospital_package(folder, issues=None):
+    """Recheck live references and pick the cheapest unsent schedule per target across passes."""
     from problems.ihtc_b import certificate as cert
     from publish import _inside
+    import subprocess
 
     relative = Path(folder).resolve().relative_to(cert.RUNS).as_posix()
-    if not re.fullmatch(r"(screen/[\w-]+|night/[\w-]+/pass-\d+)", relative):
+    daily = relative == "daily"
+    if not daily and not re.fullmatch(r"(screen/[\w-]+|night/[\w-]+/pass-\d+)", relative):
         raise ValueError("only scored search folders are eligible")
-    folder = _inside(cert.RUNS, relative)
-    contents, credits, values, starts = {}, [], [], {}
-    for path in sorted(folder.glob("*/certificate.json")):
+    if daily:
+        paths = [
+            p
+            for pattern in ("screen/*/*", "night/*/pass-*/*")
+            for name in ("certificate.json", "first-certificate.json", "pending.json")
+            for p in cert.RUNS.glob(pattern + "/" + name)
+        ]
+    else:
+        paths = list(_inside(cert.RUNS, relative).glob("*/certificate.json"))
+    selected = {}
+    for path in sorted(paths):
         t = path.parent.name
-        if t not in cert.TABLE:
-            raise ValueError("unexpected target")
-        path = _inside(folder, t + "/certificate.json")
-        prior = json.loads(path.read_bytes())
-        run = json.loads(_inside(folder, t + "/checkpoint.json").read_bytes())
-        if run != prior["run"] or run["target"] != t or not re.fullmatch(r"schedule-\d+\.json", run["file"]):
-            raise ValueError("checkpoint changed")
-        data = _inside(folder, t + "/" + run["file"]).read_bytes()
-        if digest(data) != run["file_hash"]:
-            raise ValueError("schedule changed")
+        try:
+            if t not in cert.TABLE:
+                raise ValueError("unexpected target")
+            path = _inside(cert.RUNS, path.relative_to(cert.RUNS).as_posix())
+            prior = json.loads(path.read_bytes())
+            run = prior["run"]
+            if run["target"] != t or not re.fullmatch(r"schedule-\d+\.json", run["file"]):
+                raise ValueError("invalid checkpoint")
+            if not daily and run != json.loads(_inside(path.parent, "checkpoint.json").read_bytes()):
+                raise ValueError("checkpoint changed")
+            if run["cost"] >= cert.sent_cost(t) or (t in selected and run["cost"] >= selected[t][0]["run"]["cost"]):
+                continue
+            data = _inside(path.parent, run["file"]).read_bytes()
+            if digest(data) != run["file_hash"]:
+                raise ValueError("schedule changed")
+            if prior["solution_hash"] != digest(json.dumps(json.loads(data), sort_keys=True).encode()):
+                raise ValueError("proof changed")
+            selected[t] = (prior, data, path)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            if not daily:
+                raise
+            if issues is not None:
+                issues.append(f"{t} withheld: {exc}")
+    contents, credits, values, starts = {}, [], [], {}
+    for t, (prior, data, path) in sorted(selected.items()):
         start = prior["start"]
-        proof = cert.certify(start, json.loads(data), run)
-        if proof["solution_hash"] != prior["solution_hash"]:
-            raise ValueError("proof changed")
+        try:
+            proof = cert.certify(start, json.loads(data), prior["run"])
+        except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
+            if not daily:
+                raise
+            if issues is not None:
+                issues.append(f"{t} withheld: {exc}")
+            continue
+        if path.name == "pending.json":
+            atomic_json(path.parent / "certificate.json", proof)
         contents[f"sol_{t}.json"] = data
         contents[f"proof_{t}.json"] = json.dumps(proof, indent=2, allow_nan=False).encode()
         values.append((t, proof["python"]["cost"], proof["reference"]["best"]))
@@ -162,7 +194,17 @@ def hospital_package(folder):
     )
     command = "python -m problems.ihtc_b.certificate --package " + relative
     summary, message = recipient_text(
-        {"problem": "ihtc_b", "starts": starts, "day": cert.today()}, values, credits, command, False, False
+        {
+            "problem": "ihtc_b",
+            "starts": starts,
+            "day": cert.today(),
+            "previous": {t: cert.sent_cost(t) for t in starts if cert.sent_cost(t) < float("inf")},
+        },
+        values,
+        credits,
+        command,
+        False,
+        False,
     )
     summary += "\nBoth validators reported zero violations and agreed on each total. Attach only sol_*.json in one email for the day. Recheck on the day you send.\n"
     contents.update({"SUMMARY.md": summary.encode(), "DRAFT.txt": message.encode()})
@@ -219,7 +261,71 @@ def verify_package(root, key, require_approval=True):
     return m
 
 
-def ready(root):
+def _hospital_ready(root, withheld):
+    from problems.ihtc_b import certificate as cert
+    from publish import _inside
+    from scripts.publish_draft import IHTP_CREDIT
+
+    home = root / "runs/ihtc-b"
+    paths = sorted((home / "packages").glob("*/manifest.json"), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+    found = []
+    listing = None
+    for path in paths:
+        folder = path.parent
+        rel = folder.relative_to(root).as_posix()
+        try:
+            manifest = json.loads(_inside(root, rel + "/manifest.json").read_bytes())
+            if digest(json.dumps(manifest, sort_keys=True).encode())[:24] != folder.name:
+                raise ValueError("manifest hash mismatch")
+            files = manifest["files"]
+            targets = sorted(k[4:-5] for k in files if k.startswith("sol_") and k.endswith(".json"))
+            expected = {"DRAFT.txt", "SUMMARY.md"} | {
+                prefix + t + ".json" for prefix in ["proof_", "sol_"] for t in targets
+            }
+            if (
+                not targets
+                or any(t not in cert.TABLE for t in targets)
+                or set(files) != expected
+                or {p.name for p in folder.iterdir()} != expected | {"manifest.json"}
+            ):
+                raise ValueError("unexpected package files")
+            for k, h in files.items():
+                if digest(_inside(root, rel + "/" + k).read_bytes()) != h:
+                    raise ValueError("file hash mismatch")
+            for t in targets:
+                proof = json.loads((folder / f"proof_{t}.json").read_bytes())
+                if proof["run"]["file_hash"] != files[f"sol_{t}.json"] or proof["start"]["target"] != t:
+                    raise ValueError("proof hash mismatch")
+                if proof["python"]["cost"] >= cert.sent_cost(t):
+                    raise ValueError(f"{t} already sent")
+                if manifest["day"] != cert.today():
+                    raise ValueError("prior date, rebuild the daily package")
+                if found:
+                    raise ValueError("superseded by the latest verified package")
+                if listing is None:
+                    listing = cert.listing()
+                current = cert.refresh(listing[t])
+                if current["best"] != proof["reference"]["best"] or current["best"] <= proof["python"]["cost"]:
+                    raise ValueError(f"{t} published best changed to {current['best']}")
+                actual = cert.check(cert.instance(t), json.loads((folder / f"sol_{t}.json").read_bytes()))
+                if actual["cost"] != proof["python"]["cost"]:
+                    raise ValueError("schedule cost changed")
+                cert.qualify(proof["start"], current, proof["python"], proof["official"], cert.today())
+            draft = (folder / "DRAFT.txt").read_text(encoding="utf8").splitlines()
+            if f"Subject: IHTP-UB - {IHTP_CREDIT}" not in draft or IHTP_CREDIT not in draft:
+                raise ValueError("credit setting changed, rebuild package")
+            found.append(dict(problem="ihtc_b", folder=rel, targets=targets))
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            reason = (
+                str(exc)
+                if isinstance(exc, ValueError)
+                else "could not verify package or reach current public reference"
+            )
+            withheld.append(dict(folder=rel, reason=reason))
+    return found
+
+
+def ready(root, withheld=None):
     rows = []
     for path in (Path(root) / "runs/deliveries").glob("*/manifest.json"):
         if path.parent.name == "SAMPLE":
@@ -229,4 +335,5 @@ def ready(root):
             rows.append(dict(problem=m["problem"], folder=path.parent.relative_to(root).as_posix()))
         except (OSError, ValueError, TypeError, KeyError, RuntimeError, ImportError):
             continue
+    rows.extend(_hospital_ready(Path(root).resolve(), withheld if withheld is not None else []))
     return rows

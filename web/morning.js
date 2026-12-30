@@ -282,8 +282,15 @@
     renderMasthead(brief);
     const send = node("section","brief-section");
     send.append(node("h2","","Ready for you to send"));
-    if (!brief.deliveries?.length) send.append(node("p","empty","No approved, verified packages."));
-    for (const row of brief.deliveries || []) send.append(node("p","",row.problem+" · "+row.folder+" · Open SUMMARY.md and DRAFT.txt"));
+    if (!brief.deliveries?.length) send.append(node("p","empty","No current, verified packages."));
+    for (const row of brief.deliveries || []) {
+      const label = row.problem === "ihtc_b" ? "IHTP schedules for "+row.targets.join(", ") : row.problem;
+      send.append(node("p","",label+" · "+row.folder+" · Open SUMMARY.md and DRAFT.txt"));
+      if (row.problem === "ihtc_b") send.append(node("p","subtle","Attach only the sol_*.json files in one email per day."));
+    }
+    for (const row of brief.withheld_deliveries || []) {
+      send.append(node("p","subtle","Withheld · "+row.reason+" · "+row.folder));
+    }
     byId("main").append(send);
     const value = node("section","brief-section");
     value.append(node("h2","","Value evidence and pauses"));

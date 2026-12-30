@@ -46,8 +46,14 @@ Check recovery before spending more time. For this study each case must regain o
 
     python scripts/ihtc_search.py screen --seconds 600 --jobs 1 --seed 431 --run-id example
     python scripts/ihtc_review.py screen example --measure-only
-    python -m problems.ihtc_b.certificate --package screen/example
+    python -m problems.ihtc_b.certificate --package daily
 
 The measurement command rechecks both validators, writes endpoints.csv and neighborhoods.json, and reports final assignment differences against the original. An accepted tie can be the identical assignment. INFEASIBLE for strict neighborhoods means no lower cost in that subproblem. UNKNOWN means CP-SAT did not settle it in the time slice. Omitting --measure-only from the review requests one subscription suggestion and reserves two units from the shared twenty-unit idea ledger.
 
-A strict gain stops work on that instance. A certificate requires agreement with the audited C++ binary, zero hard violations and a lower cost than the start and both fresh public values. The package command repeats these checks. If any reference or solver is unavailable, restore the audited assets before retrying. Keep only the latest valid draft for review. Attach just the raw sol_*.json files together once per day. The summary, signed-off decision to send and public acceptance are separate. Nothing is transmitted. This path cannot promote a solver or establish that it works on unseen instances.
+The first strict gain returns to the host for immediate certification. The remaining time continues from that checkpoint, with another check on the final result. The host refreshes before extending a run. After an outage, verified cached schedules may still be searched. A pending schedule needs a fresh reference before it can qualify.
+
+In an opted-in night, a 30-second roster and theater pass covers the catalogue first. Later passes prioritize measured points per second and can resume a better local certificate. They switch to the published start when it catches up. Docker workers are limited by night.cpu_fraction, half the cores and a ceiling of six one-core jobs. Host cancellation and an in-container timer share the slot deadline. The default trial does not schedule this work.
+
+The daily package selects the cheapest eligible schedule per instance across scored runs. Set IHTP_CREDIT in scripts/publish_draft.py for both subject and signature. The default is Wes Sander. After sending, record each instance in runs/ihtc-b/submissions/ as a separate JSON receipt with instance, integer candidate cost and status sent. For example, `{"instance":"i01","candidate":1234,"status":"sent"}` is an illustrative receipt only. Costs at or above a sent cost are excluded. A receipt records submission, never acceptance.
+
+A certificate requires agreement with the audited C++ binary, zero hard violations and a lower cost than the start and both fresh public values. The package command repeats these checks. If any reference or solver is unavailable, restore the audited assets before retrying. Keep only the latest valid draft for review. Attach just the raw sol_*.json files together once per day. The summary, signed-off decision to send and public acceptance are separate. Nothing is transmitted. This path cannot promote a solver or establish that it works on unseen instances.

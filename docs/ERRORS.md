@@ -147,3 +147,8 @@ The C++ validator aborts while parsing an off-duty assignment. Check that specif
 ## 2026-12-30 | Roster window indexing
 
 The first published-start screen keyed occupied rooms by day but looked them up with a shift number for the roster-only move. This restricted that neighborhood to early shifts. Other moves and both independent validators used day indices correctly. Convert each shift to its day before filtering rooms. Add a last-day damage check to calibration. On m04 the corrected roster alone recovered 3341 to 3274 in 11.94 seconds. An unchanged benchmark cost never proves full neighborhood coverage.
+
+
+## 2026-12-30 | A first certificate is a checkpoint
+
+The independent validators protected a first gain, but using it as a terminal state discarded remaining search time. The morning page also missed the separate certificate directory. Exercise both boundaries with a second gain in the same budget and a real package layout. A local tie cannot count as fresh progress. Keep a separate regression for the worker count in the plan and the launched command.

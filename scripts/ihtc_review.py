@@ -44,12 +44,17 @@ def measure(folder):
     for path in sorted(folder.glob("*/checkpoint.json")):
         r = json.loads(path.read_bytes())
         t = r["target"]
-        row = table[r["start_hash"]]
+        row = table.get(r["start_hash"]) or json.loads((path.parent / "reference.json").read_bytes())
+        if row["solution_hash"] != r["start_hash"]:
+            raise ValueError("reference changed")
         if row["target"] != t or path.parent.name != t or not re.fullmatch(r"schedule-\d+\.json", r["file"]):
             raise ValueError("invalid checkpoint")
         data = (path.parent / r["file"]).read_bytes()
-        raw = (RUNS / "sources" / (r["start_hash"] + ".json")).read_bytes()
-        if sha(raw) != r["start_hash"] or sha(data) != r["file_hash"]:
+        original = r.get("continuation", {}).get("sha256", r["start_hash"])
+        if not re.fullmatch(r"[0-9a-f]{64}", original):
+            raise ValueError("invalid start hash")
+        raw = (RUNS / "sources" / (original + ".json")).read_bytes()
+        if sha(raw) != original or sha(data) != r["file_hash"]:
             raise ValueError("changed schedule")
         s = json.loads(data)
         local = check(instance(t), s)
@@ -76,7 +81,8 @@ def measure(folder):
             hard=cpp["violations"],
             **changes(s, json.loads(raw)),
             solver_hash=r["solver_hash"],
-            start_hash=r["start_hash"],
+            start_hash=original,
+            published_hash=r["start_hash"],
             final_hash=r["file_hash"],
         )
         print(
@@ -136,9 +142,9 @@ def main():
     if not report:
         raise ValueError("no work to review")
     extra = (
-        "Ward targets same-gender occupied rooms, surgeon releases related delayed operations. Both require strict improvement. Roster spans 1-8 shifts. "
+        "Ward exchanges patients in two occupied rooms at fixed dates and theaters. Surgeon releases related delayed operations. Both require strict improvement. Roster spans 1-4 shifts. "
         if any("ward" in v for v in report.values())
-        else "Roster uses 1-4 shifts but a day indexing issue limited coverage. "
+        else "Roster uses 1-4 shifts. "
     )
     prompt = (
         "IHTP 2024 published-start CP-SAT LNS. One worker per target. Theater repacks a day. Beds changes rooms; admission changes admission, room and theater with fixed nurses; joint samples 2-3 rooms, 4 patients plus a deferred patient, dates +/- 1 to 4 days, and 3 on-duty nurses per affected shift. Keep only non-worsening moves. "
