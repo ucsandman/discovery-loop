@@ -83,3 +83,6 @@ _.ERROR
 _.PROVIDER_UNAVAILABLE
 # scripts/morning-research.py: pre-existing dead code, already unused before the lifecycle change; left in place.
 _.STATUS_PATH
+
+_.run_solver  # loop.py imports the isolated worker lazily
+_.INFO  # plugin target descriptions for the loop

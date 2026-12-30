@@ -378,3 +378,7 @@ with untrusted code. Official practice inputs and the official checker require
 legitimate organizer access. Before entering, rerun with the official wrapper
 and checker, respect [competition rules](https://frontieror-challenge.com/terms)
 for agent-generated algorithms, and verify on both official practice sizes.
+
+## Hospital benchmark
+
+See [IHTP setup, credits and evidence](problems/ihtc/README.md).

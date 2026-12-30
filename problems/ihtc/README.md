@@ -1,0 +1,34 @@
+# Integrated healthcare timetabling
+
+Synthetic benchmark only. No clinical use. Lower weighted cost is better.
+
+Credit [IHTC 2024](https://ihtc2024.github.io/), Ceschia, Rosati, Schaerf, Smet, Vanden Berghe and Zanazzo,
+[The Integrated Healthcare Timetabling Competition 2024](https://doi.org/10.1016/j.ordal.2025.200481), sections 2.2–2.4.
+Instances under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Generator, results and submission rules](https://ihtc2024.github.io/ihtp/index.html).
+Original synthetic generator outputs are stored under instances. Published starts are cached locally only.
+See [individual solution credits, source links and SHA-256](../ihtc_b/sources.json).
+
+After the root Docker setup, run from the checkout in PowerShell.
+
+    python scripts/ihtc_audit.py
+    python loop.py --problem ihtc --eval-only --time 3 --workers 1
+    python loop.py --problem ihtc_b --eval-only --time 3 --workers 1
+
+The first command needs the internet, Docker and node:20-bookworm for g++. It checks all 60 files and
+nine invalids plus a positive control. See audit.json. If a source changes, review authors and recompute
+costs before updating the snapshot. A table number alone never overrides the file.
+
+## Frozen run on 2026-12-30
+
+    python loop.py --problem ihtc --provider astra --run-id ihtc-value-01 --iters 1 --budget 8 --call-budget 2 --workers 1 --time 3 --wall-minutes 15 --no-publish
+
+Use a unique run ID for another experiment. Evidence is in runs/research/ihtc-value-01/ihtc/evidence.json.
+One Astra generation, 2 allowance units reserved and charged, 111.88 seconds elapsed, 4 worker evaluations.
+On seed 10000, incumbent vs candidate was 2139 vs 2022 on fresh1 and 2931 vs 4921 on fresh2.
+Screened out. No further seeds or confirmation. No published costs exist for these draws.
+Generator settings were -w 2 -p 28/32/36 -r 10 -t 3 -s 5 after freezing the constructive solver.
+The first two are development, the third validation. All are now exposed.
+An independent Docker smoke check at seed 42 and three seconds produced 2150, 2946, 1534.
+The separate published-start lane tied i01 (3842, Venislav Varbanov) and m01
+(3356, Uran Lajçi and Kadri Sylejmani) at that same budget. No new record.

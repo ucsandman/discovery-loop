@@ -1,0 +1,3305 @@
+{
+  "days": 14,
+  "skill_levels": 5,
+  "shift_types": [
+    "early",
+    "late",
+    "night"
+  ],
+  "age_groups": [
+    "infant",
+    "adult",
+    "elderly"
+  ],
+  "occupants": [
+    {
+      "id": "a00",
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "workload_produced": [
+        3,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        2,
+        2,
+        0,
+        3,
+        1,
+        0,
+        4,
+        2,
+        1
+      ],
+      "room_id": "r6"
+    },
+    {
+      "id": "a01",
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 2,
+      "workload_produced": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        4,
+        0,
+        1,
+        1,
+        3
+      ],
+      "room_id": "r7"
+    },
+    {
+      "id": "a02",
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "workload_produced": [
+        2,
+        3,
+        1,
+        2,
+        3,
+        1,
+        2,
+        1,
+        1,
+        2,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        0,
+        3,
+        0,
+        2,
+        2,
+        2,
+        1,
+        2,
+        3,
+        3,
+        1
+      ],
+      "room_id": "r1"
+    },
+    {
+      "id": "a03",
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "workload_produced": [
+        3,
+        3,
+        1,
+        2,
+        2,
+        1,
+        3,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        1,
+        2,
+        3,
+        0,
+        4,
+        3,
+        0,
+        3,
+        0
+      ],
+      "room_id": "r5"
+    },
+    {
+      "id": "a04",
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 1,
+      "workload_produced": [
+        1,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        2,
+        1,
+        0
+      ],
+      "room_id": "r1"
+    },
+    {
+      "id": "a05",
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 2,
+      "workload_produced": [
+        3,
+        1,
+        1,
+        3,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        4,
+        4,
+        3,
+        2,
+        2,
+        0
+      ],
+      "room_id": "r5"
+    },
+    {
+      "id": "a06",
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 2,
+      "workload_produced": [
+        1,
+        1,
+        1,
+        3,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        1,
+        1,
+        3,
+        2,
+        0,
+        1
+      ],
+      "room_id": "r9"
+    },
+    {
+      "id": "a07",
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 1,
+      "workload_produced": [
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        2,
+        1,
+        0
+      ],
+      "room_id": "r2"
+    },
+    {
+      "id": "a08",
+      "gender": "B",
+      "age_group": "adult",
+      "length_of_stay": 2,
+      "workload_produced": [
+        2,
+        2,
+        1,
+        2,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        2,
+        3,
+        3,
+        2,
+        4,
+        2
+      ],
+      "room_id": "r3"
+    },
+    {
+      "id": "a09",
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 2,
+      "workload_produced": [
+        1,
+        3,
+        1,
+        3,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        0,
+        1,
+        3,
+        3,
+        2
+      ],
+      "room_id": "r8"
+    },
+    {
+      "id": "a10",
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 7,
+      "workload_produced": [
+        1,
+        2,
+        1,
+        2,
+        3,
+        1,
+        1,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3,
+        3,
+        1,
+        3,
+        3,
+        1,
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        1,
+        4,
+        2,
+        4,
+        2,
+        2,
+        0,
+        1,
+        1,
+        1,
+        4,
+        3,
+        2,
+        3,
+        0,
+        3,
+        3,
+        1,
+        1,
+        0,
+        1
+      ],
+      "room_id": "r7"
+    },
+    {
+      "id": "a11",
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "workload_produced": [
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        3,
+        3,
+        0,
+        3,
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      "room_id": "r4"
+    },
+    {
+      "id": "a12",
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 2,
+      "workload_produced": [
+        2,
+        2,
+        1,
+        1,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        2,
+        2,
+        2,
+        2,
+        0
+      ],
+      "room_id": "r0"
+    },
+    {
+      "id": "a13",
+      "gender": "B",
+      "age_group": "adult",
+      "length_of_stay": 1,
+      "workload_produced": [
+        2,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        4,
+        0
+      ],
+      "room_id": "r4"
+    },
+    {
+      "id": "a14",
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 1,
+      "workload_produced": [
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        3,
+        2,
+        1
+      ],
+      "room_id": "r9"
+    },
+    {
+      "id": "a15",
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 1,
+      "workload_produced": [
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        3,
+        3
+      ],
+      "room_id": "r2"
+    }
+  ],
+  "patients": [
+    {
+      "id": "p00",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "surgery_release_day": 7,
+      "surgery_due_day": 9,
+      "surgery_duration": 60,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        3,
+        3,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "skill_level_required": [
+        3,
+        1,
+        3,
+        0,
+        1,
+        1,
+        1,
+        4,
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "p01",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 6,
+      "surgery_release_day": 2,
+      "surgery_duration": 180,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r1"
+      ],
+      "workload_produced": [
+        3,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        0,
+        0,
+        4,
+        1,
+        0,
+        0,
+        1,
+        2,
+        3,
+        0,
+        0,
+        2,
+        4,
+        1,
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "id": "p02",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 2,
+      "surgery_release_day": 0,
+      "surgery_due_day": 0,
+      "surgery_duration": 60,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        3,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        3,
+        0,
+        1,
+        2,
+        4,
+        0
+      ]
+    },
+    {
+      "id": "p03",
+      "mandatory": false,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 6,
+      "surgery_release_day": 1,
+      "surgery_duration": 120,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [
+        "r5"
+      ],
+      "workload_produced": [
+        2,
+        3,
+        1,
+        2,
+        2,
+        1,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        3,
+        4,
+        0,
+        1,
+        0,
+        1,
+        1,
+        4,
+        1,
+        4,
+        2,
+        3,
+        0,
+        4,
+        0,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "p04",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "surgery_release_day": 1,
+      "surgery_duration": 120,
+      "surgeon_id": "s0",
+      "incompatible_room_ids": [
+        "r1",
+        "r2",
+        "r6"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        4,
+        0,
+        1,
+        4,
+        0,
+        0,
+        1,
+        3,
+        0,
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "p05",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "adult",
+      "length_of_stay": 6,
+      "surgery_release_day": 3,
+      "surgery_due_day": 11,
+      "surgery_duration": 300,
+      "surgeon_id": "s3",
+      "incompatible_room_ids": [
+        "r1"
+      ],
+      "workload_produced": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        1,
+        3,
+        2,
+        2,
+        3,
+        1,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        4,
+        0,
+        4,
+        2,
+        0,
+        4,
+        4,
+        1,
+        4,
+        0,
+        1,
+        0,
+        2,
+        2,
+        3,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "p06",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 9,
+      "surgery_release_day": 1,
+      "surgery_duration": 90,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [
+        "r3",
+        "r5",
+        "r6"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        1,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2,
+        2,
+        2,
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2,
+        1,
+        1,
+        3,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        1,
+        4,
+        0,
+        2,
+        1,
+        3,
+        4,
+        2,
+        0,
+        3,
+        2,
+        0,
+        4,
+        0,
+        0,
+        1,
+        4,
+        3,
+        4,
+        1,
+        1,
+        2,
+        4,
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "p07",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "surgery_release_day": 13,
+      "surgery_due_day": 13,
+      "surgery_duration": 90,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [
+        "r1",
+        "r4"
+      ],
+      "workload_produced": [
+        3,
+        2,
+        2,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        2,
+        2,
+        1,
+        4,
+        0,
+        2,
+        3,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "p08",
+      "mandatory": false,
+      "gender": "B",
+      "age_group": "adult",
+      "length_of_stay": 5,
+      "surgery_release_day": 3,
+      "surgery_duration": 240,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r5"
+      ],
+      "workload_produced": [
+        3,
+        2,
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+        2,
+        3,
+        2,
+        1,
+        1,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        3,
+        2,
+        1,
+        3,
+        0,
+        0,
+        3,
+        2,
+        0,
+        1,
+        4,
+        1,
+        1,
+        4,
+        1
+      ]
+    },
+    {
+      "id": "p09",
+      "mandatory": false,
+      "gender": "B",
+      "age_group": "adult",
+      "length_of_stay": 2,
+      "surgery_release_day": 1,
+      "surgery_duration": 90,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [
+        "r0",
+        "r4"
+      ],
+      "workload_produced": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        1,
+        2,
+        1,
+        4,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "p10",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 5,
+      "surgery_release_day": 1,
+      "surgery_due_day": 11,
+      "surgery_duration": 180,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r1",
+        "r7"
+      ],
+      "workload_produced": [
+        3,
+        3,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2,
+        3,
+        3,
+        2,
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        4,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        3,
+        0,
+        4,
+        3,
+        3,
+        4,
+        0
+      ]
+    },
+    {
+      "id": "p11",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "surgery_release_day": 7,
+      "surgery_due_day": 8,
+      "surgery_duration": 120,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [
+        "r8"
+      ],
+      "workload_produced": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        1,
+        2,
+        3,
+        2,
+        2,
+        1,
+        2
+      ],
+      "skill_level_required": [
+        1,
+        2,
+        1,
+        1,
+        3,
+        0,
+        0,
+        3,
+        2,
+        0,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "p12",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "surgery_release_day": 0,
+      "surgery_due_day": 13,
+      "surgery_duration": 180,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r0",
+        "r8"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        1,
+        3,
+        3,
+        2,
+        3,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        2,
+        1,
+        4,
+        2,
+        0,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "p13",
+      "mandatory": false,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "surgery_release_day": 1,
+      "surgery_duration": 60,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        3,
+        3,
+        1,
+        3,
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "skill_level_required": [
+        1,
+        2,
+        1,
+        3,
+        4,
+        3,
+        2,
+        4,
+        0
+      ]
+    },
+    {
+      "id": "p14",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 3,
+      "surgery_release_day": 1,
+      "surgery_duration": 60,
+      "surgeon_id": "s3",
+      "incompatible_room_ids": [
+        "r1",
+        "r4"
+      ],
+      "workload_produced": [
+        3,
+        2,
+        2,
+        2,
+        3,
+        2,
+        1,
+        3,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        4,
+        2,
+        0,
+        2,
+        3,
+        3,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "p15",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "surgery_release_day": 1,
+      "surgery_due_day": 13,
+      "surgery_duration": 60,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r1",
+        "r7"
+      ],
+      "workload_produced": [
+        3,
+        2,
+        1,
+        2,
+        3,
+        2,
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        3,
+        4,
+        0,
+        0,
+        3,
+        0,
+        4,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "p16",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 5,
+      "surgery_release_day": 1,
+      "surgery_due_day": 11,
+      "surgery_duration": 180,
+      "surgeon_id": "s3",
+      "incompatible_room_ids": [
+        "r0"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        1,
+        2,
+        3,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        4,
+        2,
+        0,
+        1,
+        0,
+        0,
+        2,
+        2,
+        3,
+        3,
+        3,
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "p17",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "surgery_release_day": 0,
+      "surgery_duration": 240,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r5"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        1,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        4,
+        3,
+        2,
+        3,
+        4,
+        1,
+        4,
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "p18",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "adult",
+      "length_of_stay": 3,
+      "surgery_release_day": 1,
+      "surgery_due_day": 13,
+      "surgery_duration": 180,
+      "surgeon_id": "s3",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        3,
+        3,
+        2,
+        3,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        3,
+        2,
+        1,
+        4,
+        0,
+        4,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "p19",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "surgery_release_day": 3,
+      "surgery_due_day": 7,
+      "surgery_duration": 90,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r0",
+        "r5"
+      ],
+      "workload_produced": [
+        2,
+        3,
+        1,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        0,
+        2,
+        1,
+        3,
+        3,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "p20",
+      "mandatory": false,
+      "gender": "B",
+      "age_group": "adult",
+      "length_of_stay": 5,
+      "surgery_release_day": 1,
+      "surgery_duration": 120,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        2,
+        3,
+        1,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        2,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        4,
+        3,
+        2,
+        0,
+        4,
+        2,
+        4,
+        4,
+        2,
+        3,
+        2,
+        3,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "p21",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 2,
+      "surgery_release_day": 8,
+      "surgery_due_day": 12,
+      "surgery_duration": 60,
+      "surgeon_id": "s3",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        3,
+        1,
+        2,
+        3,
+        1,
+        2
+      ],
+      "skill_level_required": [
+        2,
+        3,
+        3,
+        4,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "p22",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 6,
+      "surgery_release_day": 0,
+      "surgery_due_day": 13,
+      "surgery_duration": 60,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        3,
+        2,
+        2,
+        2,
+        3,
+        1,
+        3,
+        2,
+        1,
+        2,
+        3,
+        2
+      ],
+      "skill_level_required": [
+        2,
+        0,
+        0,
+        2,
+        2,
+        1,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        3,
+        0,
+        3,
+        4,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "p23",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 3,
+      "surgery_release_day": 4,
+      "surgery_due_day": 13,
+      "surgery_duration": 60,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [
+        "r6"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        1,
+        2,
+        3,
+        2,
+        1,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        0,
+        3,
+        1,
+        4,
+        3,
+        2,
+        3,
+        0
+      ]
+    },
+    {
+      "id": "p24",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 6,
+      "surgery_release_day": 1,
+      "surgery_due_day": 7,
+      "surgery_duration": 180,
+      "surgeon_id": "s0",
+      "incompatible_room_ids": [
+        "r4"
+      ],
+      "workload_produced": [
+        3,
+        2,
+        1,
+        2,
+        2,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        1,
+        2,
+        1,
+        3,
+        2
+      ],
+      "skill_level_required": [
+        1,
+        4,
+        3,
+        3,
+        4,
+        0,
+        4,
+        4,
+        2,
+        4,
+        4,
+        0,
+        4,
+        0,
+        1,
+        3,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "p25",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "surgery_release_day": 7,
+      "surgery_due_day": 12,
+      "surgery_duration": 120,
+      "surgeon_id": "s3",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        2,
+        2,
+        1,
+        2,
+        3,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        3,
+        4,
+        1,
+        1,
+        2,
+        1,
+        2,
+        0,
+        1,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "p26",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 2,
+      "surgery_release_day": 4,
+      "surgery_due_day": 12,
+      "surgery_duration": 120,
+      "surgeon_id": "s3",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        3,
+        1,
+        2,
+        3,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        2,
+        2,
+        0,
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "p27",
+      "mandatory": false,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 6,
+      "surgery_release_day": 2,
+      "surgery_duration": 60,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        3,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        1,
+        3,
+        1,
+        1,
+        3,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        3,
+        4,
+        1,
+        3,
+        2,
+        2,
+        4,
+        1,
+        1,
+        4,
+        2,
+        0,
+        4,
+        4,
+        1,
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "p28",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 4,
+      "surgery_release_day": 3,
+      "surgery_due_day": 11,
+      "surgery_duration": 60,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2,
+        3,
+        3,
+        1
+      ],
+      "skill_level_required": [
+        2,
+        4,
+        3,
+        0,
+        2,
+        1,
+        2,
+        1,
+        0,
+        0,
+        4,
+        2
+      ]
+    },
+    {
+      "id": "p29",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "surgery_release_day": 12,
+      "surgery_due_day": 13,
+      "surgery_duration": 90,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [
+        "r2",
+        "r5"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        1,
+        3,
+        2,
+        1,
+        3,
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        3,
+        3,
+        0,
+        2,
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "p30",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 4,
+      "surgery_release_day": 7,
+      "surgery_duration": 120,
+      "surgeon_id": "s0",
+      "incompatible_room_ids": [
+        "r9"
+      ],
+      "workload_produced": [
+        3,
+        3,
+        1,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "skill_level_required": [
+        1,
+        3,
+        0,
+        1,
+        4,
+        0,
+        3,
+        1,
+        0,
+        3,
+        0,
+        3
+      ]
+    },
+    {
+      "id": "p31",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "infant",
+      "length_of_stay": 5,
+      "surgery_release_day": 0,
+      "surgery_due_day": 12,
+      "surgery_duration": 90,
+      "surgeon_id": "s1",
+      "incompatible_room_ids": [
+        "r5"
+      ],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        1,
+        1,
+        4,
+        0,
+        3,
+        3,
+        4,
+        1,
+        1,
+        2,
+        0,
+        1,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "p32",
+      "mandatory": true,
+      "gender": "B",
+      "age_group": "elderly",
+      "length_of_stay": 6,
+      "surgery_release_day": 4,
+      "surgery_due_day": 8,
+      "surgery_duration": 90,
+      "surgeon_id": "s2",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        3,
+        2,
+        1,
+        3,
+        2,
+        1,
+        2,
+        2,
+        1,
+        3,
+        2,
+        2,
+        2,
+        1,
+        2,
+        3,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        0,
+        3,
+        3,
+        4,
+        1,
+        0,
+        4,
+        1,
+        2,
+        1,
+        4,
+        2,
+        0,
+        1,
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "p33",
+      "mandatory": true,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 5,
+      "surgery_release_day": 2,
+      "surgery_due_day": 10,
+      "surgery_duration": 120,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        2,
+        2,
+        2,
+        3,
+        3,
+        1,
+        3,
+        2,
+        2,
+        2,
+        2,
+        1,
+        3,
+        3,
+        2
+      ],
+      "skill_level_required": [
+        2,
+        4,
+        2,
+        0,
+        2,
+        3,
+        1,
+        4,
+        3,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "p34",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "elderly",
+      "length_of_stay": 2,
+      "surgery_release_day": 1,
+      "surgery_duration": 60,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [],
+      "workload_produced": [
+        3,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "skill_level_required": [
+        1,
+        2,
+        3,
+        2,
+        4,
+        0
+      ]
+    },
+    {
+      "id": "p35",
+      "mandatory": false,
+      "gender": "A",
+      "age_group": "adult",
+      "length_of_stay": 2,
+      "surgery_release_day": 1,
+      "surgery_duration": 60,
+      "surgeon_id": "s4",
+      "incompatible_room_ids": [
+        "r6",
+        "r9"
+      ],
+      "workload_produced": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "skill_level_required": [
+        0,
+        0,
+        0,
+        4,
+        2,
+        0
+      ]
+    }
+  ],
+  "surgeons": [
+    {
+      "id": "s0",
+      "max_surgery_time": [
+        0,
+        360,
+        0,
+        480,
+        360,
+        0,
+        0,
+        480,
+        0,
+        480,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "s1",
+      "max_surgery_time": [
+        360,
+        480,
+        480,
+        480,
+        0,
+        0,
+        0,
+        600,
+        0,
+        0,
+        0,
+        360,
+        360,
+        360
+      ]
+    },
+    {
+      "id": "s2",
+      "max_surgery_time": [
+        360,
+        480,
+        0,
+        0,
+        480,
+        360,
+        0,
+        0,
+        360,
+        0,
+        0,
+        480,
+        360,
+        480
+      ]
+    },
+    {
+      "id": "s3",
+      "max_surgery_time": [
+        0,
+        360,
+        0,
+        480,
+        480,
+        0,
+        360,
+        360,
+        480,
+        360,
+        360,
+        480,
+        600,
+        480
+      ]
+    },
+    {
+      "id": "s4",
+      "max_surgery_time": [
+        0,
+        480,
+        480,
+        480,
+        600,
+        0,
+        360,
+        480,
+        480,
+        600,
+        600,
+        480,
+        0,
+        480
+      ]
+    }
+  ],
+  "operating_theaters": [
+    {
+      "id": "t0",
+      "availability": [
+        0,
+        600,
+        720,
+        600,
+        600,
+        720,
+        480,
+        720,
+        480,
+        480,
+        480,
+        720,
+        600,
+        720
+      ]
+    },
+    {
+      "id": "t1",
+      "availability": [
+        600,
+        0,
+        720,
+        720,
+        480,
+        600,
+        600,
+        600,
+        720,
+        480,
+        720,
+        720,
+        720,
+        0
+      ]
+    },
+    {
+      "id": "t2",
+      "availability": [
+        480,
+        600,
+        600,
+        720,
+        600,
+        480,
+        600,
+        600,
+        0,
+        0,
+        600,
+        600,
+        0,
+        600
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r0",
+      "capacity": 2
+    },
+    {
+      "id": "r1",
+      "capacity": 3
+    },
+    {
+      "id": "r2",
+      "capacity": 4
+    },
+    {
+      "id": "r3",
+      "capacity": 2
+    },
+    {
+      "id": "r4",
+      "capacity": 3
+    },
+    {
+      "id": "r5",
+      "capacity": 3
+    },
+    {
+      "id": "r6",
+      "capacity": 2
+    },
+    {
+      "id": "r7",
+      "capacity": 4
+    },
+    {
+      "id": "r8",
+      "capacity": 2
+    },
+    {
+      "id": "r9",
+      "capacity": 3
+    }
+  ],
+  "nurses": [
+    {
+      "id": "n00",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 1,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 4,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "night",
+          "max_load": 5
+        }
+      ]
+    },
+    {
+      "id": "n01",
+      "skill_level": 1,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 1,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 2,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 3,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 4,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 5,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 6,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 8,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 9,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 10,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 11,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 12,
+          "shift": "late",
+          "max_load": 12
+        }
+      ]
+    },
+    {
+      "id": "n02",
+      "skill_level": 1,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 1,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 2,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 3,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 4,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 6,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 7,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 8,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 9,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 10,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 11,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 12,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 13,
+          "shift": "night",
+          "max_load": 12
+        }
+      ]
+    },
+    {
+      "id": "n03",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "night",
+          "max_load": 5
+        },
+        {
+          "day": 3,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 4,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 10,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "night",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n04",
+      "skill_level": 1,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 1,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 2,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 3,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 4,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 5,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 6,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 7,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 8,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 9,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 10,
+          "shift": "night",
+          "max_load": 12
+        },
+        {
+          "day": 12,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 13,
+          "shift": "late",
+          "max_load": 12
+        }
+      ]
+    },
+    {
+      "id": "n05",
+      "skill_level": 4,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 1,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "night",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n06",
+      "skill_level": 2,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "night",
+          "max_load": 5
+        },
+        {
+          "day": 1,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "early",
+          "max_load": 5
+        },
+        {
+          "day": 4,
+          "shift": "night",
+          "max_load": 5
+        },
+        {
+          "day": 6,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "early",
+          "max_load": 5
+        }
+      ]
+    },
+    {
+      "id": "n07",
+      "skill_level": 2,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "early",
+          "max_load": 5
+        },
+        {
+          "day": 1,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 2,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 4,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "early",
+          "max_load": 5
+        },
+        {
+          "day": 9,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 11,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 12,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "night",
+          "max_load": 5
+        }
+      ]
+    },
+    {
+      "id": "n08",
+      "skill_level": 4,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "night",
+          "max_load": 5
+        },
+        {
+          "day": 2,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 4,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 6,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 13,
+          "shift": "late",
+          "max_load": 5
+        }
+      ]
+    },
+    {
+      "id": "n09",
+      "skill_level": 4,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 4,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "night",
+          "max_load": 5
+        },
+        {
+          "day": 13,
+          "shift": "early",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n10",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 1,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 4,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "night",
+          "max_load": 5
+        },
+        {
+          "day": 8,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "early",
+          "max_load": 5
+        },
+        {
+          "day": 11,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "late",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n11",
+      "skill_level": 0,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "early",
+          "max_load": 10
+        },
+        {
+          "day": 2,
+          "shift": "early",
+          "max_load": 10
+        },
+        {
+          "day": 3,
+          "shift": "early",
+          "max_load": 10
+        },
+        {
+          "day": 4,
+          "shift": "early",
+          "max_load": 10
+        },
+        {
+          "day": 5,
+          "shift": "night",
+          "max_load": 10
+        },
+        {
+          "day": 6,
+          "shift": "night",
+          "max_load": 10
+        },
+        {
+          "day": 8,
+          "shift": "early",
+          "max_load": 10
+        },
+        {
+          "day": 9,
+          "shift": "early",
+          "max_load": 10
+        },
+        {
+          "day": 10,
+          "shift": "early",
+          "max_load": 10
+        },
+        {
+          "day": 11,
+          "shift": "night",
+          "max_load": 10
+        },
+        {
+          "day": 13,
+          "shift": "early",
+          "max_load": 10
+        }
+      ]
+    },
+    {
+      "id": "n12",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 1,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 8,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "early",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n13",
+      "skill_level": 2,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 1,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 4,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 7,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "early",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n14",
+      "skill_level": 1,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 1,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 2,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 3,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 4,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 5,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 7,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 9,
+          "shift": "late",
+          "max_load": 12
+        },
+        {
+          "day": 11,
+          "shift": "early",
+          "max_load": 12
+        },
+        {
+          "day": 12,
+          "shift": "early",
+          "max_load": 12
+        }
+      ]
+    },
+    {
+      "id": "n15",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 4,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 5,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 7,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "early",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n16",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "night",
+          "max_load": 5
+        },
+        {
+          "day": 5,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 11,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "night",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n17",
+      "skill_level": 4,
+      "working_shifts": [
+        {
+          "day": 0,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 5,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 7,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 9,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "late",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n18",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 1,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 2,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "night",
+          "max_load": 15
+        },
+        {
+          "day": 6,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "late",
+          "max_load": 5
+        },
+        {
+          "day": 10,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 12,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 13,
+          "shift": "late",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n19",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 1,
+          "shift": "early",
+          "max_load": 15
+        },
+        {
+          "day": 3,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 8,
+          "shift": "late",
+          "max_load": 15
+        },
+        {
+          "day": 10,
+          "shift": "early",
+          "max_load": 15
+        }
+      ]
+    },
+    {
+      "id": "n20",
+      "skill_level": 3,
+      "working_shifts": [
+        {
+          "day": 1,
+          "shift": "early",
+          "max_load": 15
+        }
+      ]
+    }
+  ],
+  "weights": {
+    "room_mixed_age": 1,
+    "room_nurse_skill": 5,
+    "continuity_of_care": 1,
+    "nurse_eccessive_workload": 10,
+    "open_operating_theater": 30,
+    "surgeon_transfer": 1,
+    "patient_delay": 10,
+    "unscheduled_optional": 400
+  }
+}
