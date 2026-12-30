@@ -390,3 +390,9 @@ Rebuild the worker with the setup command above for PyVRP 0.14.1. Confirmation r
 ## Value mode (off)
 
 Compare python night.py --dry-run and python night.py --dry-run --preview-value. The single persistent setting is night.mode = "value" inside night.json. Omission means trial. See /morning for evidence and pauses. Select an evidence row and open Record outside evidence for a public link or private saved reply. These stay under ignored runs/value. Automatic levels stop at 1.
+
+## Problem intake
+
+Run python problem_intake.py to list ARC and curated IDs. python problem_intake.py ihtc_b checks the hospital reference after the audit. Add --mutant for the expected refusal. python problem_intake.py uhhc records its route blocker. For a sourced ID, --generate uses one subscription draft call, never host execution. No untrusted prose is put in a prompt.
+
+A new benchmark needs independent input in data/intake/ID.json with metadata (beneficiary, source, licence, alternative, route), an instance, valid examples and invalid pairs of [instance,solution], and separate trusted oracle and alternative_solver source strings. The oracle exposes check(instance,solution), returns a cost dictionary and raises ValueError on invalidity. Workers receive instance.json and the normal solver CLI. Drafts and hash receipts stay in runs/quarantine. Review from /morning. Admission is one reviewed code change copying the approved files, binding the worker inputs and registering the slot. There is no automatic importer.

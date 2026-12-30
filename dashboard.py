@@ -395,8 +395,14 @@ class DashboardApp:
 
     def morning(self) -> dict[str, Any]:
         from value_ledger import ledger
+        from problem_intake import review_queue
 
-        return {"generated_at": _utc_now(), "value": ledger(self.root), **_sanitize(build_brief(self.root), self.root)}
+        return {
+            "generated_at": _utc_now(),
+            "value": ledger(self.root),
+            "intake": review_queue(self.root),
+            **_sanitize(build_brief(self.root), self.root),
+        }
 
     def arc_catalogue(self) -> dict[str, Any]:
         from arc_catalogue import catalogue_view

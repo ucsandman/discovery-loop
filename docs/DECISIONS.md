@@ -129,3 +129,7 @@ Use one comparator registry and the existing confirmation matrix. Reserve three 
 ## 2026-12-30 | Value mode
 
 Keep trial planning unchanged. Value mode reserves 54 minutes and 10 units for the least tried reviewed exploration lane. Rank other slots by beneficiary, route, observed shortfall, last five charged runs and evidence. Leave unused capacity idle. Pause after five charged runs without confirmation. Exclude this schedule from trial estimates and freeze the choice on resume. Only manual dashboard attestations can record levels 2–4.
+
+## 2026-12-30 | Admission
+
+The runner cannot load runs/quarantine. Use static independent reference data and fresh workers for each role. Only the reviewed change placing files in problems, registering staged inputs and adding the approved slot can enable a new mission. New reference fixtures stay outside the draft. UHHC data is CC BY 4.0 and its separate toolbox is Apache-2.0. No channel inviting schedule improvements was identified in either README. Require that evidence before offering review.

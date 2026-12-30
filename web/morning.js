@@ -280,6 +280,10 @@
       value.append(node("p","",name+" · "+(row.level == null ? "No verified level" : "Level "+row.level)+" · "+row.beneficiary+
         (row.paused ? " · Value mode paused — "+row.paused : "")+(row.measured_gap ? " · Measured gap" : "")));
     }
+    if (brief.intake?.length) {
+      value.append(node("h2","","Ready for code review"));
+      for (const path of brief.intake) value.append(node("p","",path+" · No admission until a reviewed change."));
+    }
     byId("main").append(value);
     renderAwaiting(brief.awaiting_publication || []);
     renderNight(brief);
