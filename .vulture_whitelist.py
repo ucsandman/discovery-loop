@@ -89,3 +89,8 @@ _.INFO  # plugin target descriptions for the loop
 
 _.candidates  # publish.candidates is exercised by the separate publication tests
 _.generate  # scripts.publish_draft.generate is called from the existing publication workflow
+
+# OR-Tools native SatParameters read by CpSolver.solve in the hospital worker
+_.num_workers
+_.random_seed
+_.max_time_in_seconds

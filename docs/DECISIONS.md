@@ -137,3 +137,9 @@ The runner cannot load runs/quarantine. Use static independent reference data an
 ## 2026-12-30 | Delivery
 
 Draft locally on a confirmed matched win or a release-eligible record. Retain existing approval and publication requirements. Show only approved, rechecked packages on the morning page. The hospital recipient requests raw JSON in one message, subject IHTP-UB - [NAME_TO_CREDIT]. Use Wes as the draft credit. Keep samples outside the approval queue.
+
+## 2026-12-30 | A schedule certificate and daytime resource limits
+
+A schedule is a witness for one instance. Leave statistical promotion unchanged. A separate Lane B path requires two independent feasibility checks and equal cost, lower than both the same-day table cell and the newly downloaded solution, and below the credited start. A stale, changed or missing source fails closed. Only the raw schedule is intended for the organizers. No clinical claim.
+
+Use six concurrent single-CPU workers for breadth on this 16-physical-core machine. The dedicated hospital image pins CP-SAT and single-threaded numerical libraries. The existing worker tag is unchanged. The generator, verifier and search roles stay separate. No model is called by the optimizer. One 2-unit calibration review suggested focusing a neighborhood on rooms sharing an overloaded nurse. Test it beside uniform selection. Prioritize relative gap to the published lower bound. It measures uncertainty, not guaranteed savings.
