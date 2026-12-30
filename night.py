@@ -170,7 +170,9 @@ def load_schedule(path=SCHEDULE):
     if len(set(slot_ids)) != len(slot_ids):
         raise ValueError("each slot id may appear at most once")
     research = {slot.get("problem") for slot in slots if slot.get("kind") == "research"}
-    if not {"cvrp", "miplib_heur"} <= research:
+    if night.get("mode", "trial") not in {"trial", "value"}:
+        raise ValueError("unknown scheduling mode")
+    if night.get("mode", "trial") == "trial" and not {"cvrp", "miplib_heur"} <= research:
         raise ValueError("research slots must include cvrp and miplib_heur")
     if any(
         slot.get("kind") == "research" and slot.get("provider") is not None and slot["provider"] not in modes
@@ -867,11 +869,25 @@ def run_night(
     run_root = evidence_root / run_id
     checkpoint = run_root / "night.json"
     ledger_path = run_root / "budget.json"
-    slots = planned_slots(config, run_id)
+    value_mode = config["night"].get("mode") == "value"
+    if value_mode:
+        from value_ledger import plan
+
+        prior = read_json(checkpoint, {}) if resume else {}
+        if prior and "value_slots" not in prior:
+            raise ValueError("cannot resume a trial night in value mode")
+        if prior:
+            slots, schedule_plan = prior["value_slots"], prior["schedule_plan"]
+        else:
+            slots, schedule_plan = plan(config, ROOT)
+    else:
+        if resume and (read_json(checkpoint, {}) or {}).get("value_slots"):
+            raise ValueError("cannot resume a value night in trial mode")
+        slots = planned_slots(config, run_id)
+        schedule_plan = schedule_advice(config, slots)
     prize_slots, prize_summary = _prepare_prizes(config, slots, run_id)
     slots = _with_prize_slots(slots, prize_slots)
     planned_order = [slot["id"] for slot in slots]
-    schedule_plan = schedule_advice(config, slots)
     arc_plan, arc_summary = _prepare_arc(config, slots, run_id)
     requested_next = arc_summary.get("requested_next")
     chosen_slot = next(
@@ -881,7 +897,7 @@ def run_night(
         slots = sorted(slots, key=lambda slot: (slot.get("kind") == "validation", slot["id"] != chosen_slot))
     arc_summary["execution_order"] = [slot["id"] for slot in slots]
     arc_summary["execution_order_override"] = arc_summary["execution_order"] != planned_order
-    run_routing_override = routing_override or arc_summary["execution_order_override"]
+    run_routing_override = value_mode or routing_override or arc_summary["execution_order_override"]
     routing = config["night"]["routing"]
     journal_path = run_root / "routing.json"
     if dry_run:
@@ -960,6 +976,9 @@ def run_night(
             )
             status["arc"] = arc_summary
             status["schedule_plan"] = schedule_plan
+            if value_mode:
+                status["value_slots"] = slots
+                status["trial"] = {"eligible": False, "reason": "value schedule"}
             disabled_slot_ids = set(arc_summary.get("disabled_slot_ids", []))
             for slot_id, mission in arc_plan.items():
                 plugin = mission["plugin"]
@@ -1212,6 +1231,7 @@ def scheduled_deadline(current=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--preview-value", action="store_true", help="Preview only, requires --dry-run")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--scheduled", action="store_true", help="skip delayed catch-up starts between 06:00 and 20:50")
     ap.add_argument("--run-id", help="dated run id (YYYY-MM-DD); defaults to the local date")
@@ -1232,6 +1252,10 @@ def main():
     run_id = f"{logical_scheduled_id}-scheduled" if a.scheduled else (a.run_id or date.today().isoformat())
     deadline_cap = scheduled_deadline(local_now).timestamp() if a.scheduled else None
     config = load_schedule(a.schedule)
+    if a.preview_value:
+        if not a.dry_run:
+            ap.error("--preview-value requires --dry-run")
+        config["night"]["mode"] = "value"
     routing_override = any((a.routing is not None, a.model_chain is not None, a.disable_family is not None))
     if routing_override:
         config = json.loads(json.dumps(config))

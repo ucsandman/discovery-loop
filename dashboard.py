@@ -394,7 +394,9 @@ class DashboardApp:
         return {"generated_at": _utc_now(), "evidence": items}
 
     def morning(self) -> dict[str, Any]:
-        return {"generated_at": _utc_now(), **_sanitize(build_brief(self.root), self.root)}
+        from value_ledger import ledger
+
+        return {"generated_at": _utc_now(), "value": ledger(self.root), **_sanitize(build_brief(self.root), self.root)}
 
     def arc_catalogue(self) -> dict[str, Any]:
         from arc_catalogue import catalogue_view
@@ -847,6 +849,13 @@ def _handler(app: DashboardApp):
                 if path == "/api/control":
                     result = app.update_control(payload)
                     self._json(HTTPStatus.OK, result)
+                elif path == "/api/value":
+                    from value_ledger import attest
+
+                    try:
+                        self._json(HTTPStatus.CREATED, attest(app.root, payload))
+                    except (ValueError, TypeError) as exc:
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_proof", str(exc)) from exc
                 elif path == "/api/schedule":
                     result = app.update_schedule(payload)
                     self._json(HTTPStatus.OK, result)

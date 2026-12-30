@@ -125,3 +125,7 @@ Separate plugin IDs isolate starts, histories, staging and claims. Lane A uses t
 ## 2026-12-30 | Free comparisons
 
 Use one comparator registry and the existing confirmation matrix. Reserve three solver passes for CVRP too. A public record and equal-compute superiority are separate claims. Published IHTP solutions have unknown compute. Lane A has no verified independent packaged comparator. A copy of the seed would not provide that evidence.
+
+## 2026-12-30 | Value mode
+
+Keep trial planning unchanged. Value mode reserves 54 minutes and 10 units for the least tried reviewed exploration lane. Rank other slots by beneficiary, route, observed shortfall, last five charged runs and evidence. Leave unused capacity idle. Pause after five charged runs without confirmation. Exclude this schedule from trial estimates and freeze the choice on resume. Only manual dashboard attestations can record levels 2–4.

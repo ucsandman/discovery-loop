@@ -274,6 +274,13 @@
       return;
     }
     renderMasthead(brief);
+    const value = node("section","brief-section");
+    value.append(node("h2","","Value evidence and pauses"));
+    for (const [name,row] of Object.entries(brief.value || {})) {
+      value.append(node("p","",name+" · "+(row.level == null ? "No verified level" : "Level "+row.level)+" · "+row.beneficiary+
+        (row.paused ? " · Value mode paused — "+row.paused : "")+(row.measured_gap ? " · Measured gap" : "")));
+    }
+    byId("main").append(value);
     renderAwaiting(brief.awaiting_publication || []);
     renderNight(brief);
     renderHistory(brief.nights || []);

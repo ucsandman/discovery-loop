@@ -386,3 +386,7 @@ See [IHTP setup, credits and evidence](problems/ihtc/README.md).
 ## Comparisons
 
 Rebuild the worker with the setup command above for PyVRP 0.14.1. Confirmation runs PyVRP on the staged CVRPLIB file with nearest-integer rounding or fresh HiGHS on MIPLIB heuristics, with matching budgets, seeds and a four CPU container limit. Select an evidence row to see Existing tools. Reference-only IHTP costs cannot earn level 1.
+
+## Value mode (off)
+
+Compare python night.py --dry-run and python night.py --dry-run --preview-value. The single persistent setting is night.mode = "value" inside night.json. Omission means trial. See /morning for evidence and pauses. Select an evidence row and open Record outside evidence for a public link or private saved reply. These stay under ignored runs/value. Automatic levels stop at 1.
