@@ -149,6 +149,12 @@
     const worked = node("section");
     worked.append(node("h4", "", "What worked"));
     const facts = node("dl", "card-facts");
+    if (slot.kind === "cpu") {
+      facts.append(fact("Published starts", String(slot.work_count ?? 0) + " checked runs"));
+      facts.append(fact("Solver time", Math.round(slot.solver_seconds || 0) + " seconds"));
+      facts.append(fact("Certified improvements", slot.certificates?.join(", ") || "None"));
+      if (slot.package) facts.append(fact("Draft for review", slot.package));
+    }
     if (slot.best) {
       facts.append(fact("Best idea", `${slot.best.idea} (${pct(slot.best.median_gain)} median, ${titleCase(slot.best.status)})`));
     } else if (slot.kind === "research") {
@@ -274,6 +280,37 @@
       return;
     }
     renderMasthead(brief);
+    const send = node("section","brief-section");
+    send.append(node("h2","","Ready for you to send"));
+    if (!brief.deliveries?.length) send.append(node("p","empty","No current, verified packages."));
+    for (const row of brief.deliveries || []) {
+      const label = row.problem === "ihtc_b" ? "IHTP schedules for "+row.targets.join(", ") : row.problem;
+      send.append(node("p","",label+" · "+row.folder+" · Open SUMMARY.md and DRAFT.txt"));
+      if (row.problem === "ihtc_b") send.append(node("p","subtle","Attach only the sol_*.json files in one email per day."));
+    }
+    for (const row of brief.withheld_deliveries || []) {
+      send.append(node("p","subtle","Withheld · "+row.reason+" · "+row.folder));
+    }
+    byId("main").append(send);
+    const value = node("section","brief-section");
+    value.append(node("h2","","Value evidence and pauses"));
+    for (const [name,row] of Object.entries(brief.value || {})) {
+      value.append(node("p","",name+" · "+(row.level == null ? "No verified level" : "Level "+row.level)+" · "+row.beneficiary+
+        (row.paused ? " · Value mode paused — "+row.paused : "")+(row.measured_gap ? " · Measured gap" : "")));
+    }
+    for (const [name,row] of Object.entries(brief.value || {})) {
+      if (!(row.paused || row.confirmed_run_ids?.length)) continue;
+      const history = node("details");
+      history.append(node("summary","",name+" · Runs behind the decision"));
+      history.append(node("p","","Historical confirmations · "+(row.confirmed_run_ids?.join(", ") || "None")));
+      history.append(node("p","","Recent resource use · "+(row.recent_run_ids?.join(", ") || "None")));
+      value.append(history);
+    }
+    if (brief.intake?.length) {
+      value.append(node("h2","","Ready for code review"));
+      for (const path of brief.intake) value.append(node("p","",path+" · No admission until a reviewed change."));
+    }
+    byId("main").append(value);
     renderAwaiting(brief.awaiting_publication || []);
     renderNight(brief);
     renderHistory(brief.nights || []);

@@ -1,0 +1,482 @@
+{
+  "i01": {
+    "cost": 3842,
+    "author": "Venislav Varbanov",
+    "date": "01/03/2025",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i01.json",
+    "instance_hash": "80432be52c176025574c39414f651ce79b05d735d9c2e85725f9d472e7640164",
+    "solution_hash": "6b3260196c501af40146e17cb4b9fa7305944635a1cdfcddfdc7c22fb4b9c2d7"
+  },
+  "i02": {
+    "cost": 1257,
+    "author": "Uran Laj\u00e7i, Kadri Sylejmani (University of Prishtina)",
+    "date": "30/11/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i02.json",
+    "instance_hash": "3e62e7c5f59421d7e46f03deb02c81ae0710f0987dfd4649d71af1fcd47b8533",
+    "solution_hash": "d6ef247845fae7b0b7c3967f7b9c515537e3e588c7fd21822c6d334a8a1a8960"
+  },
+  "i03": {
+    "cost": 10490,
+    "author": "Ahmad Othman, Marco Chiarandini",
+    "date": "01/03/2025",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i03.json",
+    "instance_hash": "352d6b23640c73cc663e8cb9686f4e9a6c9e463df350baa314b0d9c5b1631f34",
+    "solution_hash": "fe31032926faafa34af964282e16e9706d660c5faed116ce2a54ed0ea2405738"
+  },
+  "i04": {
+    "cost": 1853,
+    "author": "Aloysius Lim Ming Zhou, Tang Yi Hui, Foo Weng Wai (Sunway University)",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i04.json",
+    "instance_hash": "03f5bfe93d801b2919a2f15b100e126658cabef0a6acd6982ef4cb516fbe3907",
+    "solution_hash": "eaa3e3ae48f370668e44062ace4e2a14a766e6543410ac2d8bfee8d19f8c180e"
+  },
+  "i05": {
+    "cost": 12727,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i05.json",
+    "instance_hash": "5eea284029d546a13e7bdbfe5db55c77b4b767b7dd28cae5bdf1d05810f3c34a",
+    "solution_hash": "d1ca632963085a96688651049cfd1d88b8f4c4ebd9dc1aea61c0cfa7ce4596eb"
+  },
+  "i06": {
+    "cost": 10667,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "26/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i06.json",
+    "instance_hash": "ff54c6a1c1838cca4ee719673c18288c201b345a34b2b496e1e9a3912d21a0ec",
+    "solution_hash": "5e6161c313cb80e2603534471d66377dd038284d6ed602f699ea971178663ab9"
+  },
+  "i07": {
+    "cost": 4806,
+    "author": "Aloysius Lim Ming Zhou, Tang Yi Hui, Foo Weng Wai (Sunway University)",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i07.json",
+    "instance_hash": "51156dd894757b29632b5bcd0897da306f084c50a5cdcb104df69670a4705f2c",
+    "solution_hash": "d8377609cdeb1bc4491674da049e7077df553254bdb6bb8079f9a7d2dc65c9e7"
+  },
+  "i08": {
+    "cost": 5929,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i08.json",
+    "instance_hash": "fa142d395afd6181957ad553dee03906844ba1027e7c028c6962da69b057f2d7",
+    "solution_hash": "ecb99797e023d5922286ffa84a65b41557f763e9ecdf5b81cf11b4c14e11f0d0"
+  },
+  "i09": {
+    "cost": 6497,
+    "author": "Alexis Moret (Daliesk)",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i09.json",
+    "instance_hash": "ebc1863d5e795eae0ed819185c0dd5f80973b2dfb77cd430906a759d4e9b2105",
+    "solution_hash": "a4a9c821a10ad9792fbbc236fc612bec8d81804ae83fc2d8b413b4d6d8774a29"
+  },
+  "i10": {
+    "cost": 20400,
+    "author": "Alexis Moret (Daliesk)",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i10.json",
+    "instance_hash": "19a518eb6e97e2e4cfe2530edd85494f55fa1373954db1ff2facd3f965dc9abc",
+    "solution_hash": "5a6570647a030299a51601a9cf1494c39a9513e89ca17624ccc0e53f826accab"
+  },
+  "i11": {
+    "cost": 25916,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i11.json",
+    "instance_hash": "a29b8ad030546d323f61b041584c2ba699c755951c65c400f60323a1b8a98732",
+    "solution_hash": "43d5caed6bbb62a69ea8b30c87ebaa96b66ff70df5bdc2e010456ea293ea2891"
+  },
+  "i12": {
+    "cost": 12183,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i12.json",
+    "instance_hash": "be892b6579f67660dc7a8d0dd54f619acc51c59684225357d1f74845811d9501",
+    "solution_hash": "223c8585f52e468c29962b02629b79c7b3361b5088761aae99353ef6d4e9cedb"
+  },
+  "i13": {
+    "cost": 17057,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i13.json",
+    "instance_hash": "850d645c3e9107c27cf8ef4d45af748008b49ed97fcbf72eba7cdeae26116c0b",
+    "solution_hash": "d2fbf500c9a4ecd1ae03cadeafd74e7cd80ff51d4d0be9d02b5a88ad73592513"
+  },
+  "i14": {
+    "cost": 9185,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i14.json",
+    "instance_hash": "d395dd849d299a773e0fe4d9b9847210050a6cbfdb2206870875f302a0c06a54",
+    "solution_hash": "1ccf4c44c2995a2f00e79a7cf8b097e9ec32c2a6046f94318e060b62acc6f0e4"
+  },
+  "i15": {
+    "cost": 12066,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i15.json",
+    "instance_hash": "bf21d8b669c79a8f9351205f4a0c4d7dd8d2d50923834e660e8505a03dc664ff",
+    "solution_hash": "b9b027f5fa584dbe850a8da158243f37c2d1965b797ca3d4cad233321aa2081d"
+  },
+  "i16": {
+    "cost": 9913,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i16.json",
+    "instance_hash": "96583cbd7a8cf2fdd129ad803a8b55a1beb0f4bd8613ee26d4ac08bfa6b9534f",
+    "solution_hash": "24df45dde24be462b9ea1169cac8b4858dfb4cbaa3b7c4e49acf5792d236d334"
+  },
+  "i17": {
+    "cost": 39260,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i17.json",
+    "instance_hash": "860a22a314ba317cb82133316aff8f3a39e378027446bf7da1be3b941ce16a7d",
+    "solution_hash": "85e991d2e42a8946dca51efcecb39f1c1ef61bb4a3d00e4778478f65fb6c30c5"
+  },
+  "i18": {
+    "cost": 37494,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i18.json",
+    "instance_hash": "0cb5250654114f73c90933cb6096b1bcb11bbd6669dae96eeff37abb51f0ad3e",
+    "solution_hash": "7ba83de98aafed5ed8a6e384939326a9960d610b51d32423be56f715550d2ed8"
+  },
+  "i19": {
+    "cost": 42347,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i19.json",
+    "instance_hash": "8d5b640ace625978e634f0a94fa53d969720e83fc48b9ac3287fb3e3106dc50c",
+    "solution_hash": "c222b6e2aa26bc138d69d3d4359de26608b7482e6b9707492454fb4196dd6593"
+  },
+  "i20": {
+    "cost": 28492,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i20.json",
+    "instance_hash": "f5c19fbd4035d3f6ef4e66a04f73177a496fb141732c268d558df2e60b559540",
+    "solution_hash": "c3263438b0751e52613811ebead84b486a995ed11417f00ee07eedbb5bc28e7a"
+  },
+  "i21": {
+    "cost": 23237,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i21.json",
+    "instance_hash": "e6debc36110db802a773bea86332d7dcfc52414014b1ac9c72562941d113064d",
+    "solution_hash": "1e604d269765276184750927f4eedc4a8b7c5c9358229c1a199d78892a558cfa"
+  },
+  "i22": {
+    "cost": 44542,
+    "author": "Ahmad Mahir Othman",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i22.json",
+    "instance_hash": "e6a21e88f5f431bf77f31d0758aeefe037bf648418bc0c17a39f83f753c13895",
+    "solution_hash": "8e11bee051cc4c3d8894e0883de9825629e28767db61e2746669aa38b02bd542"
+  },
+  "i23": {
+    "cost": 36479,
+    "author": "Aloysius Lim Ming Zhou, Tang Yi Hui, Foo Weng Wai (Sunway University)",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i23.json",
+    "instance_hash": "959b5b7abb500ebd051fc4f8b99a525fa13c7a37679e8863dee2f3c76073a1e1",
+    "solution_hash": "e7d4a79f9e43333040e1cfe807df3c66d726dbf257b2befa741c226c59dc1c84"
+  },
+  "i24": {
+    "cost": 32731,
+    "author": "Dr. Johannes Gast",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i24.json",
+    "instance_hash": "d9fb0f5e73932be5e5cbb5a367ab374de5b7034610f5bda7deac2a6d1d781f9b",
+    "solution_hash": "1c4c387b7678d3b3a0cb332b6836e88ad9797e7b35c580cbe9ef597dfed31fd2"
+  },
+  "i25": {
+    "cost": 10851,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i25.json",
+    "instance_hash": "1a601a8a3bea66c368dbb56071cea018f598403cf29013b17eec97f088f2dda3",
+    "solution_hash": "1f85a00f97002c61325ad7b85a9b6c4c25b11fc78a6c151f8e5cbb74bcf320b6"
+  },
+  "i26": {
+    "cost": 60423,
+    "author": "Aloysius Lim Ming Zhou, Tang Yi Hui, Foo Weng Wai (Sunway University)",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i26.json",
+    "instance_hash": "aadcf4302a395a95674b6e67d88a16d8597923af1fcb1a8797d18df86ee12d23",
+    "solution_hash": "c0ba0c7bb87dc80694a609fbdc82d26a77e6a5d4692a128bd92be20468c4d745"
+  },
+  "i27": {
+    "cost": 47000,
+    "author": "Dr. Johannes Gast",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i27.json",
+    "instance_hash": "a4c3d597021eca59eb2ce37ef4de189eed25a8a91d51a466bbde5c42c54e4134",
+    "solution_hash": "24bdfd9df979e1c58c08bf956266b10e380be5a50f7c152abbb6418667752cf9"
+  },
+  "i28": {
+    "cost": 74605,
+    "author": "Aloysius Lim Ming Zhou, Tang Yi Hui, Foo Weng Wai (Sunway University)",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i28.json",
+    "instance_hash": "9a71d88f4a6ddd7fc25e3ed030c3cefa08532c32ef4233a1d6ff88bf0f5ec6c4",
+    "solution_hash": "0f0782122c0a02df2e95a88adce8e79af279a5701213c34a8e4285baf07db460"
+  },
+  "i29": {
+    "cost": 11785,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i29.json",
+    "instance_hash": "633922a96b23311aaad82a95ef0816f6001ee694f97b4fa1e911d10b4336e24b",
+    "solution_hash": "08d579acf216bd7428c2657b2f6d1ec0fccf498768793c529d20e9f80820ef16"
+  },
+  "i30": {
+    "cost": 36077,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/public/IHTP/sol_i30.json",
+    "instance_hash": "a1bca88334758928409494336c526601e893f2fb7ee0dd4730ff36a0557bade7",
+    "solution_hash": "cf73d20696800eef4d1c941eef5547468a6ad9c0ebd79755ffa70c31546a42bb"
+  },
+  "m01": {
+    "cost": 3356,
+    "author": "Uran Laj\u00e7i, Kadri Sylejmani (University of Prishtina)",
+    "date": "30/11/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m01.json",
+    "instance_hash": "6740d8feb29eb88caa87f6887bdf5b8776f8e8ebf6080445cc8bb5a03c493a6f",
+    "solution_hash": "f2e05c597ea38bec7145a932553caf68c0a827b22af7324339f9161e2d0e9795"
+  },
+  "m02": {
+    "cost": 12203,
+    "author": "Alexis Moret (Daliesk)",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m02.json",
+    "instance_hash": "ccd13145b108417c1f9a9d948d9a28e52e0c2112fecd67d629e0e716d429c069",
+    "solution_hash": "681d378904c2aa9c9f87e417ce941b13dd4dc387d69c5c2bf651788b14125666"
+  },
+  "m03": {
+    "cost": 6681,
+    "author": "Uran Laj\u00e7i, Kadri Sylejmani (University of Prishtina)",
+    "date": "30/11/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m03.json",
+    "instance_hash": "904fe6204fd4194827210a4e7480864e2f43c5600ed5ae4be0ea10aaf965507e",
+    "solution_hash": "e5448825c4a94aaaa9a2550ed2284d2044b15414c688f79ddc4a6fd298d5e3ff"
+  },
+  "m04": {
+    "cost": 3274,
+    "author": "Alexis Moret (Daliesk)",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m04.json",
+    "instance_hash": "662eb50711c3e33e0a513275e0d45af690849244fe35023410907f9dd2353902",
+    "solution_hash": "0785b58d70b5d253ff815feb9ad2815085fe19b2c7e7c769bb68defae9d7dd9a"
+  },
+  "m05": {
+    "cost": 11915,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m05.json",
+    "instance_hash": "617074261d20b5a7f7a05db7bf6c01021eb647d523e3eeed4394a11cd88b6545",
+    "solution_hash": "ca53f6919bb2207ba5d379111381733fa1408126ee9b10c485bd527f0b529388"
+  },
+  "m06": {
+    "cost": 27930,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m06.json",
+    "instance_hash": "8bc9ec61ab1d517365ac9c2e1b4250903a061c496d64b3a02b086b3f00fb37a0",
+    "solution_hash": "c0f244ccc89ba17e099ae18f7ce9f8de85742f8c33121084febea15507dcf7ab"
+  },
+  "m07": {
+    "cost": 7144,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m07.json",
+    "instance_hash": "25c7a165036d354a69fa6fc032533cce21467572d59cd65841872e7460b8e75a",
+    "solution_hash": "75be286d530fb756dec6916d65da2f65a5e1dfdd5e42fec9a4161a032427f590"
+  },
+  "m08": {
+    "cost": 14384,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m08.json",
+    "instance_hash": "cee80f3a7cd25f0d9fdb49fce0d1779ae3ca3feca107ad64e8a7779222791ce1",
+    "solution_hash": "a72de8d21892ed5108111d7955cc1da140fd0d105c452c532cad80578db20a01"
+  },
+  "m09": {
+    "cost": 32533,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m09.json",
+    "instance_hash": "a8596420641210789515162e597b3736ad10b5e50b264c090aa69b82983576fa",
+    "solution_hash": "1bf6dcca04523e7f617d37c575e7a8b6788928d53c08c94adddca5e9abb3e8b5"
+  },
+  "m10": {
+    "cost": 25857,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m10.json",
+    "instance_hash": "c2f2e48db99baab266a090ebeebb983be3aed01c26471affcfda685c4c818d50",
+    "solution_hash": "0153fbf4399b2727521f8fc0a979f884f252fb6d786eff24641d766ea1090bdd"
+  },
+  "m11": {
+    "cost": 34249,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m11.json",
+    "instance_hash": "4734761a747c3dd52e675eba1d53aa87b365b4db304040d23118abee58f13549",
+    "solution_hash": "cd08306379ea244643753bd51dd84e9c7fbbd7d88b3f9c6cd17fdb9be1fba2f2"
+  },
+  "m12": {
+    "cost": 11102,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m12.json",
+    "instance_hash": "88fa9c632821b586310c3c53e6e879ea2ac68673d52fcbe1348580a4b8c045e6",
+    "solution_hash": "948fccfa0693c1e0b31f3e686efaafb654cd0215701236ae3560d35aff270fdc"
+  },
+  "m13": {
+    "cost": 30970,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m13.json",
+    "instance_hash": "eea32774dc32096e9693df174d6fa74fe91c66c643600895ce1e5ed9c0b04f58",
+    "solution_hash": "bdc38745f8a19afea90f9eb55d28ae9f6c1d94bba844f840554491aaf84b4ae5"
+  },
+  "m14": {
+    "cost": 12843,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m14.json",
+    "instance_hash": "1baf48547b4c85499bbaa69c7ef9acb6c1d4729bfe5cde8e913fba177fb81db0",
+    "solution_hash": "b33f087db01ab48937a7460e3243006836816504d1c6208a8e0468f3d61160ec"
+  },
+  "m15": {
+    "cost": 27652,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m15.json",
+    "instance_hash": "d53d3d17647868083d4882c606d24fdc8decdf3c10728b2967febe99553ced50",
+    "solution_hash": "1ca8b2193d3aacc25bff6857cccd51ad5ba8358f8a9dbfad82f687678230598b"
+  },
+  "m16": {
+    "cost": 16797,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m16.json",
+    "instance_hash": "fe8ae385cd6d6b9cc28b843f319565faf8e9e524ed0c0ed6627a649a340bdfe4",
+    "solution_hash": "6f38a6ed44e80a7ab1cd5d82e719beb141f10bd2bc1807860db0e7beda849672"
+  },
+  "m17": {
+    "cost": 22031,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "24/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m17.json",
+    "instance_hash": "bdffa04b702ef93487b873bede824b53ebd73f2267dedd3054bf9c4a36587b53",
+    "solution_hash": "c13e792e47ecadb5837ca9f44f2430f89e66ff5f5604164c02df67b98096fb68"
+  },
+  "m18": {
+    "cost": 7577,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m18.json",
+    "instance_hash": "2f57acc3707e8330bde902d1bd9268b7489493ad1a0ba49352a7342a28b74105",
+    "solution_hash": "2a9317f3eefdec1ad0d44c27e5c086e64d4ddbad16542750e7593da4e486fefd"
+  },
+  "m19": {
+    "cost": 21393,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m19.json",
+    "instance_hash": "8a8b556980e7e99b6e2cd3610830a0f09043a533ec2075dd357cccd25ada6786",
+    "solution_hash": "d08afb7109baa911d8f52196766a6d983170a3ebeaa85d09a49bb0339f407e51"
+  },
+  "m20": {
+    "cost": 4884,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m20.json",
+    "instance_hash": "5ff5a4a40468094cecd4204574eb6c713fd94a9d07a019fc186c321d9ea3cf0b",
+    "solution_hash": "a979401519ddd50aa15e5c3c3a0014fc3040a477d08f5d4654d06a3b5925464b"
+  },
+  "m21": {
+    "cost": 24184,
+    "author": "Ahmad Mahir Othman",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m21.json",
+    "instance_hash": "bc55dbdcb5f540f1fdab7e103066eccc8e72c204fe5c6c351237e6a31c29e8f0",
+    "solution_hash": "18b6029b01fb83f44b2fd56916708b916343d86393b8e7806974aedff4950768"
+  },
+  "m22": {
+    "cost": 20279,
+    "author": "Adam Faust, MOBLUEHQ, Inc.",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m22.json",
+    "instance_hash": "a1ec63c9f479f0149c5fdf6110db614507a8448952f72e7c5a8663212d508a5b",
+    "solution_hash": "5c249cb33f404d2b0eb06634ca7a966943e9090b5eb5ab8e17a76e9ccc75a4ef"
+  },
+  "m23": {
+    "cost": 17315,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m23.json",
+    "instance_hash": "5887590a6a4a81361024442627ea679b00ac444605395ea6db9426a49f3057b4",
+    "solution_hash": "df9ee189e01d760eefa8db6b793849434c8818723af66143c14f0a89650ca6e8"
+  },
+  "m24": {
+    "cost": 29693,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m24.json",
+    "instance_hash": "9d9a142f2285bafafed2d2409c65d7c393fbe642d55e0017efd23cc07162bb55",
+    "solution_hash": "f8990d32159ccb26b55dfa40220ac370acf0f997e0fc43f10cf4b8c31c1d176a"
+  },
+  "m25": {
+    "cost": 33352,
+    "author": "Dr. Johannes Gast",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m25.json",
+    "instance_hash": "40f388be1804fb14bde711f5ac45d418e8739fff3ef48c39d34b8bdca4b0c5e5",
+    "solution_hash": "f5a3abb830a61bbeb872738a05f7471ace78c9464ce8bd9bd78a93ea18af7207"
+  },
+  "m26": {
+    "cost": 67461,
+    "author": "Dr. Johannes Gast",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m26.json",
+    "instance_hash": "c13b33f78803369a9772140320cdb68728b35a25c62d15d75696c576fb8a5616",
+    "solution_hash": "345ff6a3312ec31e4856315e147639a6b9df9bf2e6c27c30a8d49245b49d4052"
+  },
+  "m27": {
+    "cost": 26134,
+    "author": "Ahmad Mahir Othman",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m27.json",
+    "instance_hash": "c5a714c393386e4adcca02df550539350481c8d4d5bad75b6b5d59f8e89672d9",
+    "solution_hash": "396211ca8344fac5e12cd50f554ca766add88907a62d4002d72c05348adae117"
+  },
+  "m28": {
+    "cost": 40737,
+    "author": "Ahmad Mahir Othman",
+    "date": "27/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m28.json",
+    "instance_hash": "37061eb156c592feac39f5f148a5cfe4b594a57853638b0f2b041dd84c8f90e0",
+    "solution_hash": "4831c140b9367857d10a3641f275363ad36297d323b7fd824d5c205119d71453"
+  },
+  "m29": {
+    "cost": 46018,
+    "author": "Dr. Johannes Gast",
+    "date": "30/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m29.json",
+    "instance_hash": "bb5a0900c75654f0bf0db4470be6fe335be3ad63db141067e8c68fa0bf7d7a13",
+    "solution_hash": "64bacdf8a67f510f8d67f47617505b816eb9b41c26bc6e772667edb8db5e13f9"
+  },
+  "m30": {
+    "cost": 29998,
+    "author": "Ahmad Mahir Othman",
+    "date": "28/12/2026",
+    "url": "https://ihtc2024.github.io/assets/files/solutions/hidden/IHTP/sol_m30.json",
+    "instance_hash": "af16653f0b696f30b5d3c9bd9db676f7b7ba40db307ed4a23fb3a338335f293c",
+    "solution_hash": "729409b3a6a007a8b5848b9c1b26b9b81538f94924deb0664c97da712e2a488d"
+  }
+}

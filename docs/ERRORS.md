@@ -139,3 +139,16 @@ Preview and live task state were kept separate until operator authorization. App
 - A manual research launch in a lane worktree ended `provider_unavailable`: Codex (astra, sol) was usage-limited until Sep 19, and the claude route failed `--max-budget-usd 2` in 2.5 s. A headless `claude -p` carries ~35k tokens of harness context (~$0.35 on Opus before any prompt; a 40k-token prompt cost $1.11), so a large generation prompt exceeds $2. Manual large-case runs use `--call-budget 5 --routing anthropic_only --model-chain opus`; the nightly's `per_call_budget_usd` of 2.0 has the same ceiling.
 - A lane worktree keeps its gitignored `best-<problem>/solver.py` across `git checkout`, so a failed first launch left the OLD seed as the incumbent and the next run never exercised the seed fix. Delete `best-<problem>/solver.py` in the lane after moving it to a new commit.
 - The seed's budget guard at `elapsed + 1.6 * longest < time + 30` alone let a `--time 8` run go 32 s; the nightly validation runs at 60 s and the worker kills at +45. The guard is now also bounded by `elapsed < time - 5`.
+
+## 2026-12-30 | Differential checks
+
+The C++ validator aborts while parsing an off-duty assignment. Check that specific diagnostic for the duty case. A crash or a missing total in any other case fails the audit.
+
+## 2026-12-30 | Roster window indexing
+
+The first published-start screen keyed occupied rooms by day but looked them up with a shift number for the roster-only move. This restricted that neighborhood to early shifts. Other moves and both independent validators used day indices correctly. Convert each shift to its day before filtering rooms. Add a last-day damage check to calibration. On m04 the corrected roster alone recovered 3341 to 3274 in 11.94 seconds. An unchanged benchmark cost never proves full neighborhood coverage.
+
+
+## 2026-12-30 | A first certificate is a checkpoint
+
+The independent validators protected a first gain, but using it as a terminal state discarded remaining search time. The morning page also missed the separate certificate directory. Exercise both boundaries with a second gain in the same budget and a real package layout. A local tie cannot count as fresh progress. Keep a separate regression for the worker count in the plan and the launched command.

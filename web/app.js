@@ -490,6 +490,7 @@
       : `${routing.formal_trial_eligible ? "Clean formal routing" : "Operational routing excluded from clean ratios"} · models ${countText(routing.actual_model_calls)} · families ${countText(routing.actual_family_calls)}${Object.keys(routing.failure_reasons || {}).length ? ` · failures ${countText(routing.failure_reasons)}` : ""}`;
     const dl = node("dl");
     dl.append(finding("Claim", description));
+    dl.append(finding("Existing tools", item.comparison_summary || "not compared with existing tools"));
     if (item.raw?.mission) {
       const mission = item.raw.mission;
       dl.append(finding("Mission", `${mission.source_title || mission.source_problem_id}. ${mission.beneficiary || ""}`));
@@ -502,6 +503,31 @@
     pre.textContent = JSON.stringify(item.raw, null, 2);
     details.append(pre);
     body.append(dl, evolutionView(item), details);
+    const proof = node("details");
+    proof.append(node("summary", "", "Record outside evidence"));
+    const form = node("form");
+    for (const [key,label] of Object.entries({level:"Level 2 accepted, 3 used, 4 measured", proof:"HTTPS link or Reply: followed by saved reply", user:"Named user (3–4)", use:"How they used it (3–4)", metric:"Metric and direction (4)", before:"Before (4)", after:"After (4)"})) {
+      const field = node("label", "", label);
+      const input = node("input");
+      input.name = key;
+      input.required = ["level","proof"].includes(key);
+      if (["level","before","after"].includes(key)) { input.type = "number"; input.step = "any"; }
+      field.append(input);
+      form.append(field);
+    }
+    const notice = node("p");
+    form.append(node("button", "", "Save my evidence"),notice);
+    form.onsubmit = async event => {
+      event.preventDefault();
+      const entry = Object.fromEntries(new FormData(form));
+      for (const key of ["level","before","after"]) if (entry[key]) entry[key] = Number(entry[key]);
+      try {
+        await api("/api/value", {method:"POST",body:JSON.stringify({...entry,problem:item.problem})});
+        setNotice(notice,"Saved locally. See the morning brief.");
+      } catch(error) { setNotice(notice,error.message,true); }
+    };
+    proof.append(form);
+    body.append(proof);
     const panel = byId("approval-panel");
     panel.hidden = false;
     const eligible = item.confirmed && item.publishable && item.candidate_path && item.candidate_hash;

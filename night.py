@@ -170,7 +170,9 @@ def load_schedule(path=SCHEDULE):
     if len(set(slot_ids)) != len(slot_ids):
         raise ValueError("each slot id may appear at most once")
     research = {slot.get("problem") for slot in slots if slot.get("kind") == "research"}
-    if not {"cvrp", "miplib_heur"} <= research:
+    if night.get("mode", "trial") not in {"trial", "value"}:
+        raise ValueError("unknown scheduling mode")
+    if night.get("mode", "trial") == "trial" and not {"cvrp", "miplib_heur"} <= research:
         raise ValueError("research slots must include cvrp and miplib_heur")
     if any(
         slot.get("kind") == "research" and slot.get("provider") is not None and slot["provider"] not in modes
@@ -443,8 +445,18 @@ def _preflight(config, slots, provider_check=None, sandbox_check=None):
 
     transports = {"anthropic": "fable", "openai": "astra"}
     required_families = _routing_families(config, slots)
-    providers = provider_check(providers=tuple(transports[family] for family in sorted(required_families)))
+    cpu_work = any(slot.get("kind") == "cpu" for slot in slots)
+    providers = (
+        provider_check(providers=tuple(transports[family] for family in sorted(required_families)))
+        if required_families or not cpu_work
+        else {"ok": True, "details": {}}
+    )
     sandbox = sandbox_check(root=HERE)
+    if cpu_work and sandbox.get("ok") is True:
+        from scripts.ihtc_search import IMAGE
+
+        hospital = sandbox_check(root=HERE, image=IMAGE)
+        sandbox = {**sandbox, "hospital": hospital, "ok": hospital.get("ok") is True}
     details = providers.get("details", {}) if isinstance(providers, dict) else {}
     available = {family for family in required_families if details.get(transports[family], {}).get("ok") is True}
     # Lightweight test doubles and older preflight integrations returned only
@@ -453,7 +465,7 @@ def _preflight(config, slots, provider_check=None, sandbox_check=None):
     if providers.get("ok") is True and not details:
         available = set(required_families)
     return {
-        "ok": bool(available) and sandbox.get("ok") is True,
+        "ok": (bool(available) or cpu_work) and sandbox.get("ok") is True,
         "providers": providers,
         "sandbox": sandbox,
         "required_families": sorted(required_families),
@@ -525,6 +537,26 @@ def _research_command(
     deadline=None,
     mission_path=None,
 ):
+    if slot["kind"] == "cpu":
+        if slot["problem"] != "ihtc_b" or slot.get("slot_budget_usd") != 0:
+            raise ValueError("unsupported CPU slot")
+        return [
+            sys.executable,
+            "-u",
+            str(ROOT / "scripts" / "ihtc_search.py"),
+            "night",
+            "--jobs",
+            str(slot.get("workers", 1)),
+            "--cpu-fraction",
+            str(slot.get("cpu_fraction", 0.5)),
+            *(["--deadline-epoch", str(deadline)] if deadline is not None else []),
+            "--seconds",
+            str(max(1, int(minutes * 60))),
+            "--run-id",
+            run_id,
+            "--evidence-root",
+            str(evidence_root),
+        ]
     command = [
         sys.executable,
         "-u",
@@ -867,11 +899,25 @@ def run_night(
     run_root = evidence_root / run_id
     checkpoint = run_root / "night.json"
     ledger_path = run_root / "budget.json"
-    slots = planned_slots(config, run_id)
+    value_mode = config["night"].get("mode") == "value"
+    if value_mode:
+        from value_ledger import plan
+
+        prior = read_json(checkpoint, {}) if resume else {}
+        if prior and "value_slots" not in prior:
+            raise ValueError("cannot resume a trial night in value mode")
+        if prior:
+            slots, schedule_plan = prior["value_slots"], prior["schedule_plan"]
+        else:
+            slots, schedule_plan = plan(config, ROOT)
+    else:
+        if resume and (read_json(checkpoint, {}) or {}).get("value_slots"):
+            raise ValueError("cannot resume a value night in trial mode")
+        slots = planned_slots(config, run_id)
+        schedule_plan = schedule_advice(config, slots)
     prize_slots, prize_summary = _prepare_prizes(config, slots, run_id)
     slots = _with_prize_slots(slots, prize_slots)
     planned_order = [slot["id"] for slot in slots]
-    schedule_plan = schedule_advice(config, slots)
     arc_plan, arc_summary = _prepare_arc(config, slots, run_id)
     requested_next = arc_summary.get("requested_next")
     chosen_slot = next(
@@ -881,7 +927,7 @@ def run_night(
         slots = sorted(slots, key=lambda slot: (slot.get("kind") == "validation", slot["id"] != chosen_slot))
     arc_summary["execution_order"] = [slot["id"] for slot in slots]
     arc_summary["execution_order_override"] = arc_summary["execution_order"] != planned_order
-    run_routing_override = routing_override or arc_summary["execution_order_override"]
+    run_routing_override = value_mode or routing_override or arc_summary["execution_order_override"]
     routing = config["night"]["routing"]
     journal_path = run_root / "routing.json"
     if dry_run:
@@ -960,6 +1006,9 @@ def run_night(
             )
             status["arc"] = arc_summary
             status["schedule_plan"] = schedule_plan
+            if value_mode:
+                status["value_slots"] = slots
+                status["trial"] = {"eligible": False, "reason": "value schedule"}
             disabled_slot_ids = set(arc_summary.get("disabled_slot_ids", []))
             for slot_id, mission in arc_plan.items():
                 plugin = mission["plugin"]
@@ -1023,7 +1072,8 @@ def run_night(
                 assert_transition(status["status"], NightState.PAUSED)
                 status["status"] = NightState.PAUSED.value
                 break
-            if slot_id in disabled_slot_ids:
+            no_model = value_mode and slot["kind"] == "research" and not checks.get("available_families")
+            if slot_id in disabled_slot_ids or no_model:
                 append_attempt(
                     status.setdefault("slots", []),
                     {
@@ -1032,14 +1082,16 @@ def run_night(
                         "kind": slot["kind"],
                         "provider": slot.get("provider"),
                         "status": SlotState.SKIPPED.value,
-                        "reason": "mission_disabled_by_user",
+                        "reason": "provider_unavailable" if no_model else "mission_disabled_by_user",
                         "started_at": _iso(),
                         "finished_at": _iso(),
                         "stages": {},
                     },
                 )
                 status["limitations"].append(
-                    f"{slot['problem']} research skipped because its admitted mission is disabled"
+                    f"{slot['problem']} skipped: no subscription route"
+                    if no_model
+                    else f"{slot['problem']} research skipped because its admitted mission is disabled"
                 )
                 heartbeat()
                 continue
@@ -1064,11 +1116,21 @@ def run_night(
                 }
             append_attempt(status.setdefault("slots", []), record)
             heartbeat()
-            slot_deadline = min(deadline, time.time() + 60 * float(slot["minutes"]))
+            planned_minutes = float(slot["minutes"])
+            if value_mode and slot["kind"] == "cpu":
+                # Reclaim early finishes without taking the remaining slots' reservations.
+                reserved = sum(s["minutes"] for s in slots[slots.index(slot) + 1 :])
+                free = (deadline - time.time()) / 60 - reserved
+                planned_minutes = max(
+                    planned_minutes, min(free, config["night"]["deadline_minutes"] * schedule_plan["maximum_share"])
+                )
+            slot_deadline = min(deadline, time.time() + 60 * planned_minutes)
             retro_seconds = 60 * float(slot.get("retro_minutes", 0))
             research_deadline = min(
                 slot_deadline - retro_seconds,
-                time.time() + 60 * float(slot.get("research_minutes", slot["minutes"])),
+                time.time()
+                + 60
+                * (planned_minutes if slot["kind"] == "cpu" else float(slot.get("research_minutes", slot["minutes"]))),
             )
             loop_deadline = _loop_deadline(
                 research_deadline, time.time(), 60 * float(slot.get("finalize_minutes", FINALIZE_MARGIN_SECONDS / 60))
@@ -1212,6 +1274,7 @@ def scheduled_deadline(current=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--preview-value", action="store_true", help="Preview only, requires --dry-run")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--scheduled", action="store_true", help="skip delayed catch-up starts between 06:00 and 20:50")
     ap.add_argument("--run-id", help="dated run id (YYYY-MM-DD); defaults to the local date")
@@ -1232,6 +1295,10 @@ def main():
     run_id = f"{logical_scheduled_id}-scheduled" if a.scheduled else (a.run_id or date.today().isoformat())
     deadline_cap = scheduled_deadline(local_now).timestamp() if a.scheduled else None
     config = load_schedule(a.schedule)
+    if a.preview_value:
+        if not a.dry_run:
+            ap.error("--preview-value requires --dry-run")
+        config["night"]["mode"] = "value"
     routing_override = any((a.routing is not None, a.model_chain is not None, a.disable_family is not None))
     if routing_override:
         config = json.loads(json.dumps(config))

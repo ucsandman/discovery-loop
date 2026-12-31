@@ -212,3 +212,5 @@ deadline left. Of the three nights that did run, 09-17 lost four generations to 
 - Zero-allowance validation, bounded scheduled catch-up and automatic checkpoint resume.
 - Persistent morning-review bookmarks and populated mobile dashboard layout fixes.
 - Verification workflow passes on Windows and Ubuntu; real Docker and subscription probes supplement CI.
+
+- Added IHTP construction and published-start lanes, independent validation and differential audit.

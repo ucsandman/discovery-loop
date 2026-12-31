@@ -1091,7 +1091,7 @@ def _check_research_control(root, deadline, paused_fn):
 
 
 def _confirmation_reserve_seconds(problem, targets, seed_count, workers, solver_budget):
-    solver_count = 3 if problem == "miplib_heur" else 2
+    solver_count = 3 if problem in ("miplib_heur", "cvrp") else 2
     batches = math.ceil(len(targets) * max(3, seed_count) / workers)
     return solver_count * batches * (solver_budget + 60.0)  # solver grace plus Docker preflight allowance
 
@@ -1497,7 +1497,10 @@ def run_research(
         "updated_at": started_at,
     }
     atomic_json(run_path, state)
+    import free_tools
+
     evidence = {
+        "external": free_tools.describe(problem, budget, workers),
         "run_id": run_id,
         "problem": problem,
         "provider": provider,
@@ -2409,7 +2412,7 @@ def run_research(
             evidence["artifact_targets"] = artifact_targets
 
             baseline_passes = True
-            if problem == "miplib_heur":
+            if problem in free_tools.MATCHED:
                 baseline_solver = os.path.join(root, "problems", problem, "baseline_solver.py")
                 if not os.path.exists(baseline_solver):
                     baseline_passes = False
@@ -2435,6 +2438,10 @@ def run_research(
                         "comparison": baseline_comparison,
                     }
 
+            if problem == "cvrp":
+                # Record eligibility is independent of comparative performance.
+                baseline_passes = True
+                evidence["baseline"]["required"] = False
             release_checks = []
             validate_release = getattr(plugin, "validate_publication", None) or getattr(
                 plugin, "validate_release", None
@@ -2518,6 +2525,7 @@ def run_research(
                 default=None,
             )
         evidence["development"] = development_evidence
+    free_tools.attach(evidence, records)
     if generation_stop and "generation_stop" not in evidence:
         evidence["generation_stop"] = generation_stop
 
@@ -2592,6 +2600,14 @@ def run_research(
         with FileLock(os.path.join(loop.best, ".promotion.lock")):
             _atomic_copy(promotion_candidate, loop.champ)
             atomic_json(os.path.join(loop.best, "confirmation.json"), provenance)
+    if evidence["confirmed"] and (evidence["publishable"] or evidence.get("external", {}).get("status") == "matched"):
+        from delivery import assemble
+
+        try:
+            assemble(root, evidence_path)
+        except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
+            # Keep the hashed promotion evidence immutable. Report packaging failures separately.
+            atomic_json(os.path.join(run_dir, "delivery-error.json"), {"error": type(exc).__name__})
     return evidence
 
 

@@ -20,6 +20,8 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_IMAGE = "discovery-loop-worker:local"
 _NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
 _HELPERS = {
+    "ihtc": (),
+    "ihtc_b": (),
     "matrix_multiplication": ("verify.py",),
     "circle_packing": ("records.py", "verify.py"),
     "cvrp": ("records.py", "verify.py"),
@@ -149,6 +151,13 @@ def _stage_inputs(root, problem, solver, target, stage):
     elif problem == "miplib":
         instance_source = source_problem / "instances" / f"{target}.mps"
         instance_destination = staged_problem / "instances" / f"{target}.mps"
+    elif problem in ("ihtc", "ihtc_b"):
+        cache = root / "tmp" / "ihtc" if problem == "ihtc_b" else source_problem / "instances"
+        instance_source = cache / f"{target}.json"
+        instance_destination = staged_problem / "instance.json"
+        if problem == "ihtc_b":
+            _copy(root / "problems" / "ihtc" / "verify.py", staged_problem / "verify.py", "objective")
+            _copy(cache / f"sol_{target}.json", staged_problem / "start.json", "published start")
     elif problem == "cvrp":
         instance_source = source_problem / "instances" / f"{target}.vrp"
         instance_destination = staged_problem / "instances" / f"{target}.vrp"

@@ -24,6 +24,8 @@ from datetime import date
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_HERE)
 
+IHTP_CREDIT = "Wes Sander"
+
 DRAFT_BANNER = (
     "> DRAFT -- not sent. No one has been contacted.\n"
     "> Publishing this requires wes's explicit approval first, and anything\n"
@@ -42,8 +44,7 @@ def _load_result(result_file: str | None) -> dict:
 
 
 def _load_techniques() -> list:
-    path = os.path.join(_REPO_ROOT, "problems", "matrix_multiplication",
-                        "techniques.json")
+    path = os.path.join(_REPO_ROOT, "problems", "matrix_multiplication", "techniques.json")
     try:
         with open(path) as fh:
             data = json.load(fh)
@@ -59,8 +60,7 @@ def _packomania_drafts(pub_dir: str, report: dict, result: dict) -> list:
     rb = report["record_break"]
     payload = {
         "_draft": True,
-        "_note": "DRAFT -- not submitted. Submission requires wes's explicit "
-                 "approval first.",
+        "_note": "DRAFT -- not submitted. Submission requires wes's explicit approval first.",
         "format": "packomania-csqv",
         "n": result.get("n"),
         "sum_of_radii": rb.get("value"),
@@ -68,8 +68,7 @@ def _packomania_drafts(pub_dir: str, report: dict, result: dict) -> list:
         "circles": result.get("circles"),
         "seed": report.get("seed"),
         "produced_by": "discovery-loop problems/circle_packing/smart_loop.py",
-        "verifier": "problems.circle_packing.verify.check "
-                    "(zero-tolerance stdlib verifier)",
+        "verifier": "problems.circle_packing.verify.check (zero-tolerance stdlib verifier)",
         "independent_reverification": "verify.py in a fresh subprocess",
         "breaker": report.get("verifications", {}).get("breaker"),
         "date": date.today().isoformat(),
@@ -167,3 +166,68 @@ def generate(run_dir: str, report: dict, result_file: str | None = None) -> dict
         return {"ok": True, "drafts": drafts}
     except OSError as exc:
         return {"ok": False, "error": str(exc), "drafts": []}
+
+
+def recipient_text(evidence, values, credits, command, sample, comparative):
+    """Plain text only. Drafts have no transport."""
+    from value_ledger import PORTFOLIO
+
+    name = evidence["problem"]
+    recipient, route = PORTFOLIO[name]
+    label = "SAMPLE ONLY. DO NOT SEND. No claim. " if sample else ""
+    lines = [
+        f"{t} scored {v}" + (f" against the published {r}" if r is not None and not comparative else "")
+        for t, v, r in values
+    ]
+    if comparative:
+        info = evidence["external"]
+        lines = [
+            f"{row['target']} seed {row['seed']} scored {row['candidate']} against {info['tool']} at {row['reference']}"
+            for row in info["rows"]
+        ]
+        lines.append(
+            f"Each solver had {info['seconds_per_case']} seconds per case and a {info['cpu_limit']} CPU limit."
+        )
+    scope = "These are benchmark results only. No operational benefit has been measured."
+    if name == "ihtc_b":
+        scope += " Published-start search only. No clinical use."
+    body = "\n".join(lines)
+    credit = "\n".join(credits)
+    summary = f"# {label}{name} for {recipient}\n\n{body}\n\n{scope}\n\nCheck from the original Discovery Loop checkout with its benchmark cache.\n\n    {command}\n\n{credit}\n"
+    if name == "ihtc_b":
+        if not IHTP_CREDIT.strip() or len(IHTP_CREDIT.splitlines()) != 1 or not IHTP_CREDIT.isprintable():
+            raise ValueError("invalid IHTP credit")
+        subject = f"IHTP-UB - {IHTP_CREDIT}"
+        route = "eugenia.zanazzo@uniud.it"
+        if not sample:
+            reports = []
+            for t, v, best in values:
+                author = " ".join(evidence["starts"][t].split())
+                prior = evidence.get("previous", {}).get(t)
+                update = f"This replaces the {prior:,} schedule I sent earlier. " if prior else ""
+                reports.append(
+                    f"For {t}, I started from the published solution by {author}. {update}"
+                    f"The official validator gives sol_{t}.json a cost of {v:,} with zero violations, "
+                    f"down from {best:,} by {best - v:,} point{'s' if best - v != 1 else ''} ({100 * (best - v) / best:.4f}%)."
+                )
+            attachment = "the attached schedule" if len(values) == 1 else "the attached schedules"
+            intro = f"Hi Eugenia,\n\nCould you check {attachment} for the IHTP upper-bound table?"
+            body = "\n\n".join(reports)
+            summary = (
+                f"# IHTP schedule review, {evidence['day']}\n\n{body}\n\n"
+                "Only the attached instance results are covered. These are synthetic benchmarks. "
+                "There is no claim about general solver performance or clinical use.\n\n"
+                f"Recheck in the original checkout with the benchmark cache and Docker.\n\n    {command}\n\n{credit}\n"
+            )
+            return summary, (
+                f"Draft only\nTo: {route}\nSubject: {subject}\n\n{intro}\n\n{body}\n\n"
+                f"Thanks,\n{IHTP_CREDIT}\n\nIHTC 2024 benchmark and original schedules, https://ihtc2024.github.io/ihtp/index.html\n"
+                "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/\n"
+            )
+        intro = "Hi Eugenia,\n\nI’ve attached the JSON schedules together for your validator."
+    else:
+        subject = f"{name} benchmark results for review"
+        intro = f"Hi {recipient},\n\nI’ve attached the solver and checked results. Could you take a look?"
+    signature = IHTP_CREDIT if name == "ihtc_b" else "Wes"
+    message = f"{label}Draft only\nTo: {route or recipient}\nSubject: {label}{subject}\n\n{intro}\n\n{body}\n\n{scope}\n\n{credit}\n\n{signature}\n"
+    return summary, message

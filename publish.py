@@ -300,6 +300,8 @@ def email(*_args, **_kwargs):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--sample-package", action="store_true")
+    ap.add_argument("--check-package")
     ap.add_argument("--problem", default="circle_packing")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--evidence", help="Confirmed evidence.json under runs/research")
@@ -311,6 +313,17 @@ def main():
         "--push-only", action="store_true", help="explicitly commit and push only the approved evidence bundle"
     )
     a = ap.parse_args()
+    if a.sample_package or a.check_package:
+        from delivery import assemble, verify_package
+
+        if a.send_email or a.push_only or a.approval or a.evidence or (a.sample_package and a.check_package):
+            ap.error("package commands are local only and exclusive")
+        if a.sample_package:
+            assemble(HERE, None, sample=True)
+        key = a.check_package or "SAMPLE"
+        receipt = verify_package(HERE, key)
+        print(f"runs/deliveries/{key} verified files={len(receipt['files'])} sample={receipt['sample']} sent=0")
+        return
     if a.send_email and a.push_only:
         ap.error("--send-email and --push-only are mutually exclusive")
     if a.send_email:
@@ -355,6 +368,9 @@ def main():
     if a.dry_run:
         print(f"Verified {len(verified)} approved artifacts; no files published and no messages sent")
         return
+    from delivery import assemble
+
+    assemble(HERE, a.evidence)
     best = prepare_release(evidence)
     for path in Path(best).rglob("*"):
         if path.is_file():

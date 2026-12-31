@@ -378,3 +378,29 @@ with untrusted code. Official practice inputs and the official checker require
 legitimate organizer access. Before entering, rerun with the official wrapper
 and checker, respect [competition rules](https://frontieror-challenge.com/terms)
 for agent-generated algorithms, and verify on both official practice sizes.
+
+## Hospital benchmark
+
+See [IHTP setup, credits and evidence](problems/ihtc/README.md).
+
+## Comparisons
+
+Rebuild the worker with the setup command above for PyVRP 0.14.1. Confirmation runs PyVRP on the staged CVRPLIB file with nearest-integer rounding or fresh HiGHS on MIPLIB heuristics, with matching budgets, seeds and a four CPU container limit. Select an evidence row to see Existing tools. Reference-only IHTP costs cannot earn level 1.
+
+## Value mode (off)
+
+Compare python night.py --dry-run and python night.py --dry-run --preview-value. The single persistent setting is night.mode = "value" inside night.json. Omission means trial. See /morning for evidence and pauses. Select an evidence row and open Record outside evidence for a public link or private saved reply. These stay under ignored runs/value. Automatic levels stop at 1.
+
+## Problem intake
+
+Run python problem_intake.py to list ARC and curated IDs. python problem_intake.py ihtc_b checks the hospital reference after the audit. Add --mutant for the expected refusal. python problem_intake.py uhhc records its route blocker. For a sourced ID, --generate uses one subscription draft call, never host execution. No untrusted prose is put in a prompt.
+
+A new benchmark needs independent input in data/intake/ID.json with metadata (beneficiary, source, licence, alternative, route), an instance, valid examples and invalid pairs of [instance,solution], and separate trusted oracle and alternative_solver source strings. The oracle exposes check(instance,solution), returns a cost dictionary and raises ValueError on invalidity. Workers receive instance.json and the normal solver CLI. Drafts and hash receipts stay in runs/quarantine. Review from /morning. Admission is one reviewed code change copying the approved files, binding the worker inputs and registering the slot. There is no automatic importer.
+
+## Recipient packages
+
+Use python publish.py --sample-package then python publish.py --check-package SAMPLE to exercise the artificial example in runs/deliveries/SAMPLE. Real package directories use evidence hash prefixes. An approved result appears under Ready for you to send on /morning after all hashes and solutions recheck. SUMMARY.md contains the check command, limits and credits. DRAFT.txt is local only. IHTP uses the raw sol_*.json files together. Check the current public table before sending. No mail is sent.
+
+### Published-start hospital search
+
+The [Lane B instructions](problems/ihtc/README.md#lane-b-certificate-search) cover the separate Docker image, calibration, timed search, checkpoints and same-day verification. Use the value preview above to see model allowance separately from CPU minutes. A ready Lane B search can use up to 85% of the night with no model calls. It refreshes the published schedules, scouts all 60 cases with up to six isolated workers and keeps searching after saving the first win. Use `python -m problems.ihtc_b.certificate --package daily` to rebuild the combined draft. The morning page checks its files, credit and live comparisons and explains withheld drafts. Matrix multiplication is capped at the exploration share. The morning brief distinguishes recent charged runs from historical confirmations. These changes leave trial mode as the default.

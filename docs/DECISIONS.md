@@ -117,3 +117,56 @@ Keep the prize registry and the decision to run something strictly separate. `da
 Prize research is opt-in everywhere it costs anything. A default `night.json` schedules exactly what it scheduled before; a prize slot exists only when the operator adds and enables the block, and `prize_scoring.allocate` returns a plan rather than spending. The network is touched by two commands a human types: one intake fetch of one URL, and a re-check of URLs already in the registry. Nothing in the loop or the night runner fetches anything, and no code path submits, emails or claims.
 
 The two new ladders are proxies and are labelled as such in their docstrings, prompts, READMEs and every display string. `ecc_prize` solves generated prime-field curves at 24 to 48 bits; ECCp-131 is metadata for display and for the scaling extrapolation only. `hash_collision_prize` finds collisions on salted, truncated digests at 28 to 44 bits: truncated collisions measure search machinery only, they are not partial progress toward a full collision, and the funded bounty addresses are display-only facts that are never targets. Both plugins return `beats() == False` and report release validation as unsupported, because a generated instance has no public record, so no prize claim can travel through the win gate. The honest use of the scaling fit is to show the size of the remaining gap: at the measured exponent the real instances need a change of economics, not tuning.
+
+## 2026-12-30 | IHTP
+
+Separate plugin IDs isolate starts, histories, staging and claims. Lane A uses three official-generator draws after seed construction. They become exposed after use. Lane B freezes authors, files and costs separately. Keep third-party solutions out of Git. Generator and validator are research tools only.
+
+## 2026-12-30 | Free comparisons
+
+Use one comparator registry and the existing confirmation matrix. Reserve three solver passes for CVRP too. A public record and equal-compute superiority are separate claims. Published IHTP solutions have unknown compute. Lane A has no verified independent packaged comparator. A copy of the seed would not provide that evidence.
+
+## 2026-12-30 | Value mode
+
+Keep trial planning unchanged. Value mode reserves 54 minutes and 10 units for the least tried reviewed exploration lane. Rank other slots by beneficiary, route, observed shortfall, last five charged runs and evidence. Leave unused capacity idle. Pause after five charged runs without confirmation. Exclude this schedule from trial estimates and freeze the choice on resume. Only manual dashboard attestations can record levels 2–4.
+
+## 2026-12-30 | Admission
+
+The runner cannot load runs/quarantine. Use static independent reference data and fresh workers for each role. Only the reviewed change placing files in problems, registering staged inputs and adding the approved slot can enable a new mission. New reference fixtures stay outside the draft. UHHC data is CC BY 4.0 and its separate toolbox is Apache-2.0. No channel inviting schedule improvements was identified in either README. Require that evidence before offering review.
+
+## 2026-12-30 | Delivery
+
+Draft locally on a confirmed matched win or a release-eligible record. Retain existing approval and publication requirements. Show only approved, rechecked packages on the morning page. The hospital recipient requests raw JSON in one message, subject IHTP-UB - [NAME_TO_CREDIT]. Use Wes as the draft credit. Keep samples outside the approval queue.
+
+## 2026-12-30 | A schedule certificate and daytime resource limits
+
+A schedule is a witness for one instance. Leave statistical promotion unchanged. A separate Lane B path requires two independent feasibility checks and equal cost, lower than both the same-day table cell and the newly downloaded solution, and below the credited start. A stale, changed or missing source fails closed. Only the raw schedule is intended for the organizers. No clinical claim.
+
+Use six concurrent single-CPU workers for breadth on this 16-physical-core machine. The dedicated hospital image pins CP-SAT and single-threaded numerical libraries. The existing worker tag is unchanged. The generator, verifier and search roles stay separate. No model is called by the optimizer. One 2-unit calibration review suggested focusing a neighborhood on rooms sharing an overloaded nurse. Test it beside uniform selection. Prioritize relative gap to the published lower bound. It measures uncertainty, not guaranteed savings.
+
+## 2026-12-30 | Daytime screen and the value preview
+
+The scheduling change supersedes the idle-time rule above. Leave the default trial and its rotation alone. In value mode, reserve 30 minutes for the existing validation and up to 54 minutes for exploration. Matrix multiplication lacks a documented destination or qualifying proof and can receive only that exploration share. Apply the five-run pause to it too. Allocate the rest by delivery route, measured gap, recent progress and recorded evidence, capped at 85% of the original night per problem. The hospital slot runs single-worker CP search with zero model calls. It can reclaim early finishes up to that ceiling. A slot with no measured work cannot succeed. Unspent allowance is independent of unused time.
+
+The morning brief lists all confirmed run IDs separately from the last five resource-consuming runs. A hospital schedule certificate counts as progress for allocation, never as a statistical confirmation or evidence of adoption. One local draft groups the certified JSON schedules from a screen. Recheck the exact files, solver, audited binary and current references when rebuilding. Keep the frozen statistical workflow closed to Lane B publication, including legacy evidence.
+
+The first six cases showed no changed admission dates after 400 seconds. The corrected search targets two bottlenecks directly. Select related delayed operations by surgeon or overlapping stays of the same gender by ward. These neighborhoods require strict improvement. Retain neutral steps elsewhere. The calibration review suggested longer roster windows. Include spans of five to eight shifts alongside short spans.
+
+## 2026-12-30 | Draft evidence stays local
+
+Keep the precise scored results, organizer draft, attachments and validator transcripts in the ignored runs tree until the operator submits them. The review branch is public. It contains the method, benchmark sources, calibration measurements and tests. The operator can regenerate the local package with the exact command in its summary. Use the requested IHTP-UB subject, name the starting author for each attached schedule and group the day's submissions. Only an external reply or a table entry can establish acceptance.
+
+For the 2026-12-30 dry runs the default trial plans CVRP 210, MIPLIB 210, matrix 90 and PGLib validation 30, reserving 105 units. The opt-in preview plans matrix 54, published-start CPU work 456 and PGLib validation 30, reserving 15 units. Validate future previews against the current ledger, since the evidence changes over time.
+
+
+## 2026-12-30 | Continue after a certificate and verify once more before handoff
+
+This supersedes the earlier stop-at-first-gain and single-worker decisions. The first lower cost ends one isolated chunk so the host can check it immediately. Keep the first proof intact. Resume on the remaining solver budget, retaining the best checked schedule and rechecking the final file. A supplied continuation is distinct from a new search gain. Preserve its bytes on ties, the parent hash, original public author, and actual run settings. Rechecking an unchanged local certificate cannot reset the pause clock.
+
+Refresh the full catalogue at night startup. Recheck individual references before extensions. A lower public start takes precedence over obsolete local certificates. A cheaper local certificate remains eligible for refinement. If a refresh fails, record the failure, recheck the last saved files by digest and cost, and keep any new candidate pending until an online comparison succeeds. No offline certificate or statistical promotion.
+
+Run up to six one-CPU workers capped by the configured fraction and half the cores. The night supervisor supplies an absolute cutoff. The Docker CLI has a bounded wait, the isolated process has its own expiry, and the night retains its finalization margin. Use a cheap all-case roster and theater pass first. Give further time in descending order of measured gain per second. Within a worker, allocate by smoothed gain per second with a 2.5 percent floor per distinct move. Keep the joint patient and nurse moves. The old ward model reopened dates, deferred admissions and theater assignment at the same time. Its replacement exchanges patients in two occupied rooms with dates and theaters fixed and limited nursing choices. A proven absence of strict improvement resolves that subproblem. It earns zero gain.
+
+One daily package selects the best eligible unsent schedule per target. Recheck both validators, public file and table before staging. Recheck the manifest, packaged bytes, public best and local receipts on the morning page. The subject and signature share the configured credit. Keep the solution evidence and recipient correspondence local. A sent receipt is never external acceptance.
+
+The trial slot plan is unchanged. CVRP confirmation attempts a third solver even in trial mode. For two validation targets, three seeds, three workers and 180 seconds per batch including grace, the reserve rises from 12 to 18 minutes. A missing PyVRP on an old image leaves the comparison uncredited while confirmation can finish. Do not pool throughput across that change without marking it.

@@ -201,7 +201,7 @@ code { overflow-wrap: anywhere; }
 /* Morning brief page */
 .crosslink { margin-top: .8rem; font-size: .9rem; }
 .crosslink a { color: var(--green); text-underline-offset: .18em; }
-.brief-section { margin-top: clamp(2.5rem, 6vw, 5rem); }
+.brief-section { overflow-wrap: anywhere; margin-top: clamp(2.5rem, 6vw, 5rem); }
 .brief-section + .brief-section { border-top: 3px double var(--ink); padding-top: 2rem; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1rem; }
 .card { border-top: 3px solid var(--rust); background: color-mix(in oklch, var(--paper) 90%, white); padding: 1rem 1.1rem 1.2rem; }
@@ -211,12 +211,12 @@ code { overflow-wrap: anywhere; }
 .card-facts dt { color: var(--muted); font-size: .72rem; font-weight: 720; letter-spacing: .08em; text-transform: uppercase; padding-top: .15rem; }
 .card-facts dd { margin: 0; overflow-wrap: anywhere; }
 .next-step { margin-top: .75rem; font-weight: 700; color: var(--green); }
-.slot-list { display: grid; gap: 1.4rem; }
+.slot-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
 .slot-card { border-top: 3px solid var(--line); background: color-mix(in oklch, var(--paper) 90%, white); padding: 1.1rem 1.25rem 1.3rem; }
 .slot-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; flex-wrap: wrap; }
 .slot-head h3 { margin-top: .35rem; }
 .stamp-row { display: flex; gap: .4rem; flex-wrap: wrap; }
-.slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1.5rem; margin-top: 1rem; }
 .slot-grid h4 { font-family: var(--serif); font-size: 1.05rem; margin: 0 0 .35rem; }
 .tried { margin-top: 1.1rem; }
 details summary { cursor: pointer; font-weight: 700; padding: .45rem 0; }
