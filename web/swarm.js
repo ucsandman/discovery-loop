@@ -1,0 +1,106 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const labels = {A: 'Global migration', B: 'Independent islands', C: 'Voluntary sharing', D: 'Single agent'};
+let studies = [], csrf, study;
+const pct = n => (100 * n).toFixed(2) + '%';
+const short = hash => hash.slice(0, 10);
+function node(tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  return el;
+}
+function optionList(id, pairs) {
+  $(id).replaceChildren(...pairs.map(([value, label]) => new Option(label, value)));
+}
+function fact(label, value) {
+  const pair = document.createElement('div');
+  pair.append(node('dt', label), node('dd', value));
+  $('facts').append(pair);
+}
+function detail() {
+  const r = study.rows.find(item => item.arm === $('inspect').value && item.block === Number($('block').value));
+  $('facts').replaceChildren();
+  fact('Median ranks · 2, 3, 4', r.incumbent.join(' / ') + ' → ' + r.ranks.join(' / ') + ' · lower is better');
+  fact('First gain', r.first_slot ? 'Slot ' + r.first_slot + (r.first_seconds == null ? '' : ' in ' + r.first_seconds.toFixed(2) + ' s') : 'None');
+  fact('Allocation', Object.entries(r.by_agent).map(([i,n]) => 'Peer ' + i + ' × ' + n).join(' · ') +
+    ' · ' + r.evaluations + ' matrices · ' + r.solver_seconds.toFixed(2) + ' solver seconds');
+  fact('Collaboration', r.messages + ' messages · ' + r.adoptions + ' adoptions · ' + r.checks + ' rechecks · ' +
+    r.communication_bytes + ' coordination bytes · ' + r.shared_asts + ' structures proposed by several peers');
+  fact('Usage', r.physical_calls + ' model calls · ' + r.reported_units.toFixed(3) + ' reported units · ' +
+    (r.gain_per_unit == null ? 'gain per unit unavailable' : pct(r.gain_per_unit) + ' per charged unit') +
+    (r.cash_billed == null ? ' · cash unknown' : ' · $0 cash'));
+  fact('Best development solver', r.best_hash);
+  $('lineage').replaceChildren();
+  for (const e of r.trace) {
+    const entry = document.createElement('details');
+    const action = e.plan.adopted ? 'adopted crossover' : e.plan.operator;
+    entry.append(node('summary', 'Slot ' + (e.turn + 1) + ' · peer ' + e.agent + ' · ' + action + ' · ' + e.status +
+      (e.sent ? ' · sent ' + e.sent.kind : '')));
+    entry.append(node('p', e.plan.parent_hashes.map(short).join(' + ') + ' → ' +
+      (e.candidate_hash ? short(e.candidate_hash) : e.status)));
+    if (e.sent) entry.append(node('p', 'Message ' + e.sent.id + ' to ' +
+      (e.sent.to === 'all' ? 'all peers' : 'peer ' + e.sent.to) + ' · ' + e.sent.direction));
+    if (e.read_ids.length) entry.append(node('p', 'Read messages ' + e.read_ids.join(', ')));
+    if (e.choice?.claim) entry.append(node('p', 'Claim ' + e.choice.claim + (e.acquired ? ' acquired' : ' declined')));
+    if (e.rechecked) entry.append(node('p', 'Checked certificate ' + short(e.rechecked)));
+    entry.append(node('pre', JSON.stringify(e, null, 2)));
+    $('lineage').append(entry);
+  }
+}
+function show() {
+  study = studies.find(item => item.run === $('study').value);
+  $('comparison').hidden = !study;
+  if (!study) return;
+  $('mode').textContent = study.mode + ' · ' + (study.fixture || study.model);
+  $('allocation').textContent = study.blocks + (study.blocks === 1 ? ' block' : ' blocks') + ' · up to ' + study.calls + ' proposals and matrices per arm per block · 9 cells per matrix · ' +
+    study.seconds + ' s per cell · ' + study.unit_cap_per_arm_block + ' accounting units per arm per block';
+  $('warning').textContent = (study.mode === 'synthetic replay' ? 'Scripted certificates only. ' : 'Development estimates only. ') +
+    (!study.complete ? 'Incomplete run. Lost slots retained.' : Object.keys(study.totals).length === 1 ?
+      'Single strategy only.' : study.matched_counts_and_charges ?
+      'Call counts, cell counts and charges match within blocks.' : 'Equal realized usage could not be established.');
+  $('totals').replaceChildren();
+  const arms = Object.keys(study.totals).sort();
+  for (const arm of arms) {
+    const t = study.totals[arm], tr = document.createElement('tr');
+    for (const value of [arm + ' · ' + labels[arm], pct(t.mean_gain), t.unique_valid, t.duplicates, t.invalid,
+      t.lost, t.cells, t.messages, t.physical_calls, t.charged_units.toFixed(3)]) tr.append(node('td', value));
+    $('totals').append(tr);
+  }
+  $('contrasts').textContent = Object.entries(study.contrasts).map(([name, val]) =>
+    name + ' ' + pct(val.mean) + (val.percentile95 ? ' (95% interval ' + val.percentile95.map(pct).join(' to ') + ')' : ' (one block)')).join(' · ');
+  optionList('inspect', arms.map(a => [a, a + ' · ' + labels[a]]));
+  if (arms.includes('C')) $('inspect').value = 'C';
+  optionList('block', Array.from({length:study.blocks}, (_, i) => [i, 'Block ' + (i+1)]));
+  detail();
+}
+async function load(selected) {
+  const response = await fetch('/api/swarm');
+  if (!response.ok) throw new Error('Cannot read saved experiments.');
+  const data = await response.json();
+  csrf = data.csrf_token;
+  studies = data.studies;
+  optionList('study', studies.map(s => [s.run, s.run + ' · ' + s.mode]));
+  if (selected) $('study').value = selected;
+  $('notice').textContent = (studies.length ? studies.length + (studies.length === 1 ? ' saved experiment.' : ' saved experiments.') : 'No studies yet. Choose a strategy for offline replay.') +
+    (data.rejected ? ' Excluded ' + data.rejected + ' damaged receipts.' : '');
+  $('replay').disabled = false;
+  show();
+}
+$('study').onchange = show;
+$('inspect').onchange = $('block').onchange = detail;
+$('replay').onclick = async () => {
+  $('replay').disabled = true;
+  $('notice').textContent = 'Checking scripted tensor certificates…';
+  try {
+    const response = await fetch('/api/swarm/replay', {method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},
+      body:JSON.stringify({strategy:$('strategy').value})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message);
+    await load(data.run);
+  } catch (error) {
+    $('notice').textContent = error.message;
+  } finally {
+    $('replay').disabled = false;
+  }
+};
+load().catch(error => { $('notice').textContent = error.message; });

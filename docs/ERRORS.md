@@ -1,5 +1,18 @@
 # Errors and lessons
 
+## 2026-12-30 · A cancelled proposal still had a pending claim
+
+The normal repository check also populated two legacy public benchmark caches on first
+use. Use `python scripts/check.py --offline` to exclude the two ground-truth downloads
+and disable opt-in Docker probes when only local tests are authorized.
+
+The first cancellation replay caught a proposed lease being applied during recovery even
+though the worker never committed a result. Replay now discards the uncommitted decision
+and retains the slot, reservation and attempted fingerprint. An interrupted evaluation
+cannot trigger another call or acquire a lease on restart. A separate counterfactual test
+changes one independent island's proposal and verdict and compares the other peers' full
+prompt inputs, preventing problem-wide memory from contaminating the control.
+
 ## 2026-09-20: The development gate was deciding inside its own noise
 
 For 40 runs the loop judged every candidate on one seed per target and accepted a median gain of 0.01%. The

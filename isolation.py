@@ -477,7 +477,7 @@ def preflight(root=None, image=None, *, start_docker=True):
     return {"ok": inspect.returncode == 0, "details": details}
 
 
-def run_solver(problem, solver, target, budget, seed, out, root=None, image=None, deadline=None):
+def run_solver(problem, solver, target, budget, seed, out, root=None, image=None, deadline=None, *, start_docker=True):
     """Run one candidate in a locked-down worker and copy back only its bounded result file."""
     root = Path(root or HERE).resolve()
     problem = _safe_component(problem, "problem")
@@ -492,7 +492,7 @@ def run_solver(problem, solver, target, budget, seed, out, root=None, image=None
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ValueError("seed must be an integer")
     image = image or DEFAULT_IMAGE
-    ready = preflight(root=root, image=image)
+    ready = preflight(root=root, image=image) if start_docker else preflight(root=root, image=image, start_docker=False)
     if not ready.get("ok"):
         raise RuntimeError(f"Docker sandbox unavailable: {ready.get('details', {}).get('worker_image', 'unavailable')}")
 

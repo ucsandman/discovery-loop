@@ -240,3 +240,22 @@ pre.retro { white-space: pre-wrap; font-family: var(--sans); font-size: .85rem; 
 #non-claims { margin-top: 1rem; padding-left: 1.1rem; }
 #non-claims li { margin-top: .5rem; }
 #board-list td.idea, #queue-list td.idea { max-width: 26rem; }
+
+/* Local development comparison */
+#swarm .swarm-action { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: .75rem; }
+#swarm .section-head { margin-top: 2.25rem; }
+#swarm select { min-height: 2.75rem; font-size: 1rem; }
+#swarm .slot-grid > section, #swarm label { min-width: 0; }
+#swarm .table-wrap { margin-top: .7rem; }
+#swarm table { min-width: 58rem; }
+#swarm td, #swarm th { display: table-cell; }
+#swarm details { border-top: 1px solid var(--line); }
+#swarm details p { overflow-wrap: anywhere; }
+#swarm pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); background: var(--paper-deep); padding: 1rem; }
+#swarm .eyebrow a { color: var(--green); }
+#swarm .scroll-note { display: none; }
+@media (max-width: 64rem) {
+  #swarm .scroll-note { display: block; }
+  #swarm tr > :first-child { position: sticky; left: 0; background: var(--paper); }
+}
+#swarm .notice { color: var(--rust); }

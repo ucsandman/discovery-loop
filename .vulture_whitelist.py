@@ -94,3 +94,11 @@ _.generate  # scripts.publish_draft.generate is called from the existing publica
 _.num_workers
 _.random_seed
 _.max_time_in_seconds
+
+# loop.py checks island provenance on resume, outside the staged-file scan.
+_.validate_population
+_.validate_plan_files
+_.validate_membership
+_.validate_plan
+# pytest injects the offline subscription and worker fixture by argument name.
+_.simulated
