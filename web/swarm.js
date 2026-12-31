@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const labels = {A: 'Global migration', B: 'Independent islands', C: 'Voluntary sharing', D: 'Single agent'};
+const labels = {A: 'Global migration', B: 'Independent islands', C: 'Voluntary sharing', D: 'Single agent', E: 'Shared duplicate filter only'};
 let studies = [], csrf, study;
 const pct = n => (100 * n).toFixed(2) + '%';
 const short = hash => hash.slice(0, 10);
@@ -20,10 +20,12 @@ function fact(label, value) {
 function detail() {
   const r = study.rows.find(item => item.arm === $('inspect').value && item.block === Number($('block').value));
   $('facts').replaceChildren();
-  fact('Median ranks · 2, 3, 4', r.incumbent.join(' / ') + ' → ' + r.ranks.join(' / ') + ' · lower is better');
+  fact(study.stage ? 'Development costs' : 'Median ranks · 2, 3, 4', r.incumbent.join(' / ') + ' → ' + r.ranks.join(' / ') + ' · lower is better');
+  if (study.stage) fact('Development gain', pct(r.gain));
+  if (r.held_back_gain != null) fact('Final mean gain', pct(r.held_back_gain));
   fact('First gain', r.first_slot ? 'Slot ' + r.first_slot + (r.first_seconds == null ? '' : ' in ' + r.first_seconds.toFixed(2) + ' s') : 'None');
   fact('Allocation', Object.entries(r.by_agent).map(([i,n]) => 'Peer ' + i + ' × ' + n).join(' · ') +
-    ' · ' + r.evaluations + ' matrices · ' + r.solver_seconds.toFixed(2) + ' solver seconds');
+    ' · ' + r.evaluations + ' evaluations · ' + r.solver_seconds.toFixed(2) + ' solver seconds');
   fact('Collaboration', r.messages + ' messages · ' + r.adoptions + ' adoptions · ' + r.checks + ' rechecks · ' +
     r.communication_bytes + ' coordination bytes · ' + r.shared_asts + ' structures proposed by several peers');
   fact('Usage', r.physical_calls + ' model calls · ' + r.reported_units.toFixed(3) + ' reported units · ' +
@@ -33,7 +35,7 @@ function detail() {
   $('lineage').replaceChildren();
   for (const e of r.trace) {
     const entry = document.createElement('details');
-    const action = e.plan.adopted ? 'adopted crossover' : e.plan.operator;
+    const action = e.plan.adopted ? (study.stage ? 'reported same-turn adoption' : 'adopted crossover') : e.plan.operator;
     entry.append(node('summary', 'Slot ' + (e.turn + 1) + ' · peer ' + e.agent + ' · ' + action + ' · ' + e.status +
       (e.sent ? ' · sent ' + e.sent.kind : '')));
     entry.append(node('p', e.plan.parent_hashes.map(short).join(' + ') + ' → ' +
@@ -51,23 +53,34 @@ function show() {
   study = studies.find(item => item.run === $('study').value);
   $('comparison').hidden = !study;
   if (!study) return;
-  $('mode').textContent = study.mode + ' · ' + (study.fixture || study.model);
-  $('allocation').textContent = study.blocks + (study.blocks === 1 ? ' block' : ' blocks') + ' · up to ' + study.calls + ' proposals and matrices per arm per block · 9 cells per matrix · ' +
+  $('mode').textContent = (study.stage ? 'Synthetic CVRP ' + study.stage : 'Matrix equipment check') + ' · ' + study.mode;
+  $('definition').textContent = study.stage ? 'Mean gain is the development cost reduction from nearest neighbor. Final comparisons use separate cases. C minus E is primary.' :
+    'Counts sum across blocks. Gain is the best qualifying relative score increase on one size, with no regressions.';
+  $('allocation').textContent = study.blocks + (study.blocks === 1 ? ' block' : ' blocks') + ' · up to ' + study.calls + ' proposals per arm per block · ' + (study.stage ? '4 development cases' : '9 cells') + ' per evaluation · ' +
     study.seconds + ' s per cell · ' + study.unit_cap_per_arm_block + ' accounting units per arm per block';
   $('warning').textContent = (study.mode === 'synthetic replay' ? 'Scripted certificates only. ' : 'Development estimates only. ') +
     (!study.complete ? 'Incomplete run. Lost slots retained.' : Object.keys(study.totals).length === 1 ?
       'Single strategy only.' : study.matched_counts_and_charges ?
       'Call counts, cell counts and charges match within blocks.' : 'Equal realized usage could not be established.');
   $('totals').replaceChildren();
+  if (study.screen) {
+    $('warning').textContent = (study.fixture ? 'Scripted replay only. ' : '') +
+      (study.screen.passed ? 'Gate passed. No automatic launch.' : 'Stop. Gate failed. ' + study.screen.failures.join(', '));
+  }
   const arms = Object.keys(study.totals).sort();
   for (const arm of arms) {
     const t = study.totals[arm], tr = document.createElement('tr');
-    for (const value of [arm + ' · ' + labels[arm], pct(t.mean_gain), t.unique_valid, t.duplicates, t.invalid,
+    const gain = t.final_mean_gain == null ? pct(t.mean_gain) : pct(t.mean_gain) + ' dev / ' + pct(t.final_mean_gain) + ' final';
+    for (const value of [arm + ' · ' + labels[arm], gain, t.unique_valid, t.duplicates, t.invalid,
       t.lost, t.cells, t.messages, t.physical_calls, t.charged_units.toFixed(3)]) tr.append(node('td', value));
     $('totals').append(tr);
   }
-  $('contrasts').textContent = Object.entries(study.contrasts).map(([name, val]) =>
-    name + ' ' + pct(val.mean) + (val.percentile95 ? ' (95% interval ' + val.percentile95.map(pct).join(' to ') + ')' : ' (one block)')).join(' · ');
+  $('contrasts').textContent = Object.entries(study.contrasts).sort(([a], [b]) =>
+    Number(b === study.primary) - Number(a === study.primary)).map(([name, val]) =>
+    (study.primary === name ? 'Primary final contrast ' : '') + name + ' ' + pct(val.mean) + (val.percentile95 ? ' (95% interval ' + val.percentile95.map(pct).join(' to ') + ')' : ' (one block)')).join(' · ');
+  const estimate = study.screen?.estimate;
+  if (estimate) $('contrasts').textContent = estimate.blocks + ' planned blocks · ' + estimate.calls + ' calls · ' +
+    (estimate.tokens_at_D_rate ?? 'unknown') + ' tokens · ' + estimate.hours_at_D_rate + ' hours at the observed D rate';
   optionList('inspect', arms.map(a => [a, a + ' · ' + labels[a]]));
   if (arms.includes('C')) $('inspect').value = 'C';
   optionList('block', Array.from({length:study.blocks}, (_, i) => [i, 'Block ' + (i+1)]));

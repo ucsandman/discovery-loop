@@ -102,3 +102,4 @@ _.validate_membership
 _.validate_plan
 # pytest injects the offline subscription and worker fixture by argument name.
 _.simulated
+_.no_external_calls  # pytest autouse fixture blocks providers, workers and legacy caches

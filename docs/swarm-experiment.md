@@ -1,4 +1,9 @@
-# Can sharing improve a solver under the same allowance?
+# Matrix equipment check
+
+This historical design tests the harness. It has little score headroom, known
+constructions, delayed adoption and no independent control for cross-peer duplicate
+suppression. The CLI offers offline replay only. Use the
+[synthetic CVRP protocol](cvrp-swarm.md) for the current research design.
 
 Protocol v1, fixed before replay. Development only. Never eligible for a claim, promotion or submission.
 No scheduled task selects this mode. A fresh comparison is the unit of analysis.
@@ -143,28 +148,3 @@ adopted. Adoption adds a visiting parent for one proposal. Claims last through t
 next visit. Suggestions are unverified. Failed matrices expose only a development receipt,
 direction and host-supplied category. No raw notes, logs or seeds enter mail. The adapter
 refuses a changed or private matrix split.
-
-## Pending subscription pilot
-
-**Requires separate human authorization.** Use an approved compute window, existing worker
-image and logged-in subscription CLI. There is no automatic Docker startup or image build.
-
-```powershell
-python swarm.py --subscription-pilot --strategy all --replicates 2 --calls 9 --seconds 5 --run-id matrix-pilot-01
-```
-
-Allow up to 72 single-attempt Astra generations, 648 candidate cells and 18 shared reference
-cells at five solver seconds each. Worker overhead and model time are additional. The
-experimental reservation is 0.15 units per attempt, 1.35 per arm per block and 10.8 total.
-The runner checks the matrix slot and family ceilings. It does not debit a running nightly
-job. The OpenAI CLI does not report a dollar cost here. This chosen accounting weight cannot
-cap subscription quota. Compare observed tokens and failures separately. Live cash is unknown.
-The route is pinned, but a CLI receipt cannot independently attest backend identity.
-
-**Refine before adoption.** Shared throttling, prompt lengths, serial dispatch and the C
-duplicate filter can confound comparisons. Separate duplicate suppression from communication,
-randomize balanced order, preregister power and replicate on new tasks before a research claim.
-For CVRP, use frozen development cases and the feasibility and distance checker without access
-to sealed cohorts. Other plugins need their own scoring and validity contracts. For Practical
-Systems, compare one offline scheduling or routing decision with its existing tool under human
-review. A benchmark gain alone establishes no operational benefit.

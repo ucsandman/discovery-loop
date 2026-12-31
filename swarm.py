@@ -33,15 +33,18 @@ def frozen(path, expected):
 
 def reference(root, cfg, rep, engine):
     """One evaluation per matched block. A lost reference cannot silently consume another matrix."""
+    adapter = engine if cfg.get("benchmark") == "synthetic-cvrp" else ev
     folder = root / f"block-{rep}" / "reference"
     receipt = folder / "result.json"
     if not receipt.exists():
         folder.mkdir(parents=True, exist_ok=False)
         shutil.copyfile(root / "solver.py", folder / "solver.py")
-        result = ev.evaluate(engine, folder, cfg, rep, "reference", -1, cfg["incumbent"], 3)
+        result = adapter.evaluate(
+            engine, folder, cfg, rep, "reference", -1, cfg["incumbent"], 3 if adapter is ev else 0
+        )
         ev.save(receipt, result)
     result = ev.load(receipt)
-    ev.verify(folder, cfg, rep, "reference", -1, result)
+    adapter.verify(folder, cfg, rep, "reference", -1, result)
     if not result["valid"]:
         raise ValueError("invalid frozen reference, cannot compare this block")
     return result
@@ -84,7 +87,7 @@ def scripted(turn, rep, plan, view):
     return {"code": code, "idea": json.dumps(choice), "padding": padding}
 
 
-def generate(prompt, cfg, home, turn, ledger):
+def generate(prompt, cfg, home, turn, ledger, deadline=None):
     """Pin a single subscription route. Even a zero-cost transient failure cannot buy a second attempt."""
     journal = routing.RoutingJournal(home / "routing.json", cfg["disabled"])
     started = False
@@ -103,6 +106,7 @@ def generate(prompt, cfg, home, turn, ledger):
         ledger=ledger,
         max_cost=cfg["unit"],
         purpose="generation",
+        deadline=deadline,
         call_fn=once,
         journal=journal,
         scope=f"slot-{turn}",
@@ -117,6 +121,8 @@ class Arm:
     def __init__(self, root, cfg, rep, arm, engine, baseline):
         self.cfg, self.rep, self.arm, self.engine = cfg, rep, arm, engine
         self.live = cfg["mode"] == "subscription"
+        self.routes = cfg.get("benchmark") == "synthetic-cvrp"
+        self.adapter = engine if self.routes else ev
         self.base = baseline
         self.path = root / f"block-{rep}" / arm
         self.events = []
@@ -127,12 +133,14 @@ class Arm:
         self.elapsed = 0
         self.reference = {**baseline, "candidate_path": "reference/solver.py", "iteration": -1}
         self.population = islands.new_population(self.reference)
-        # B and C have separate private memory and route breakers. A retains problem-wide memory within its arm.
-        self.private = arm in "BC"
+        # B, C and E keep private memory and route breakers. Only A shares arm-wide history.
+        self.private = arm in "BCE"
+        if self.routes:
+            self.board["immediate"] = True
         for peer in range(3 if self.private else 1):
             home = self.path / f"peer-{peer}"
             ref = clone(root, home, self.path.parent / "reference")
-            ev.verify(ref, cfg, rep, "reference", -1, baseline, exact=False)
+            self.adapter.verify(ref, cfg, rep, "reference", -1, baseline, exact=False)
             self.homes[peer] = home
             if self.live:
                 slots = len(range(peer, cfg["calls"], 3)) if self.private else cfg["calls"]
@@ -149,13 +157,13 @@ class Arm:
         return [e for e in self.events if self.owner(e["agent"]) == self.owner(agent)]
 
     def lookup(self, key, agent=None):
-        if self.arm == "B" and agent is None:
+        if self.arm in "BE" and agent is None:
             raise ValueError("independent evidence must have a local owner")
         records = self.events if agent is None else self.local(agent)
         return next(e for e in records if e["status"] == "valid" and e["candidate_hash"] == key)
 
     def checked(self, event, exact=False):
-        return ev.verify(
+        return self.adapter.verify(
             self.folder(event["turn"]), self.cfg, self.rep, self.arm, event["turn"], event, self.base, exact=exact
         )
 
@@ -229,6 +237,11 @@ class Arm:
     def accept(self, event, *, restore=False):
         turn = len(self.events)
         plan = self.plan(turn)
+        if self.routes and event.get("choice", {}).get("adopt"):
+            donor = event["choice"]["adopt"]
+            if donor != plan.get("offer") and donor not in plan.get("alternatives", []):
+                raise ValueError("undelivered same-turn parent")
+            plan["adopted"] = donor
         if (
             event["turn"] != turn
             or event["plan"] != plan
@@ -276,6 +289,8 @@ class Arm:
                 # Never retry a call or matrix whose completion was not durably recorded.
                 event.pop("choice", None)
                 event.pop("rechecked", None)
+                if self.routes:
+                    event["plan"].pop("adopted", None)
                 event.update(status="interrupted")
                 ev.save(path, event)
             self.accept(event, restore=True)
@@ -300,10 +315,13 @@ class Arm:
         }
         ev.save(path, event)
         if self.live:
+            deadline = self.engine.call_deadline() if self.routes else None
             try:
-                reply = generate(prompt, self.cfg, self.homes[owner], turn, self.ledgers[owner])
+                reply = generate(prompt, self.cfg, self.homes[owner], turn, self.ledgers[owner], deadline)
             except (OSError, RuntimeError, TimeoutError):
                 reply = {"error": True, "error_kind": "provider_exception"}
+        elif self.routes:
+            reply = self.engine.replay(turn, self.rep, plan, view)
         else:
             reply = scripted(turn, self.rep, {**plan, "fixture": self.cfg["fixture"]}, view)
         code = reply.get("code")
@@ -312,6 +330,11 @@ class Arm:
         else:
             if self.arm == "C":
                 choice = board.decision(reply.get("idea"), agent, view["messages"])
+                if self.routes and "adopt" in choice:
+                    if choice["adopt"] == plan.get("offer") or choice["adopt"] in plan.get("alternatives", []):
+                        plan["adopted"] = choice["adopt"]
+                    else:
+                        choice.pop("adopt")
                 event["choice"] = choice
                 event["communication_bytes"] += len(json.dumps(choice, separators=(",", ":")).encode())
                 if "check" in choice:
@@ -350,7 +373,7 @@ class Arm:
             with (folder / "solver.py").open("xb") as stream:
                 stream.write(code.encode())
             event.update(
-                ev.evaluate(
+                self.adapter.evaluate(
                     self.engine, folder, self.cfg, self.rep, self.arm, turn, event["candidate_hash"], padding, self.base
                 )
             )
@@ -360,6 +383,9 @@ class Arm:
             if self.live and paused(ev.ROOT):
                 raise RuntimeError("research paused between slots")
             self.play(turn)
+        return self.summary()
+
+    def summary(self):
         # Each slot is the authoritative checkpoint. Cursors, leases and populations reconstruct on resume.
         frozen(
             self.path / "final.json",
@@ -426,19 +452,16 @@ def main():
     parser.add_argument("--replicates", type=int, default=4)
     parser.add_argument("--calls", type=int, default=9, help="decision and evaluation ceiling per arm and block")
     parser.add_argument("--seconds", type=int, default=5, help="solver budget per development cell")
-    parser.add_argument("--subscription-pilot", action="store_true", help="requires prior human authorization")
     parser.add_argument("--overlap-stress", action="store_true", help="inject a cross-peer AST repeat in replay")
     args = parser.parse_args()
     try:
-        if args.subscription_pilot and args.overlap_stress:
-            parser.error("stress fixtures are offline only")
         cfg = ev.config(
             args.run_id,
             "ABCD" if args.strategy == "all" else args.strategy,
             args.replicates,
             args.calls,
             args.seconds,
-            args.subscription_pilot,
+            False,
             fixture="overlap" if args.overlap_stress else "matched",
         )
         result = run(cfg)

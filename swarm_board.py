@@ -3,6 +3,7 @@
 import json
 
 DIRECTIONS = ("symmetry", "rank-reduction", "block", "flip", "portfolio", "sparse", "basis", "combine", "other")
+ROUTE_DIRECTIONS = ("sweep", "savings", "two-opt", "relocate", "exchange", "merge", "portfolio", "combine", "other")
 CAPACITY = 18
 WINDOW = 6
 
@@ -20,7 +21,7 @@ def new_board():
 
 def acquire(board, direction, agent, turn):
     """Called in the experiment's exclusive writer transaction. Leases cover one next visit."""
-    if direction not in DIRECTIONS or type(agent) is not int or agent not in range(3):
+    if direction not in DIRECTIONS + ROUTE_DIRECTIONS or type(agent) is not int or agent not in range(3):
         return False
     claims = board["claims"]
     prior = claims.get(direction)
@@ -38,7 +39,7 @@ def inbox(board, agent, turn):
     ]
     return {
         "unread": len(mail),
-        "messages": mail[-WINDOW:] if board["read"][agent] else [],
+        "messages": mail[-WINDOW:] if board.get("immediate") or board["read"][agent] else [],
         "claims": {k: v["owner"] for k, v in board["claims"].items() if v["until"] >= turn},
     }
 
@@ -53,7 +54,7 @@ def decision(idea, agent, visible):
         value = {}
     result = {"read": value.get("read") is True}
     for key in ("direction", "claim", "suggest"):
-        if value.get(key) in DIRECTIONS:
+        if value.get(key) in DIRECTIONS + ROUTE_DIRECTIONS:
             result[key] = value[key]
     to = value.get("to", "all")
     if to == "all" or (type(to) is int and to in range(3) and to != agent):
@@ -70,7 +71,7 @@ def apply(board, event):
     """One optional message per slot. Failure labels and measured ranks come from the verifier."""
     turn, agent, choice = event["turn"], event["agent"], event["choice"]
     board["read"][agent] = choice["read"]
-    board["adopt"][agent] = choice.get("adopt")
+    board["adopt"][agent] = None if board.get("immediate") else choice.get("adopt")
     if event["read_ids"]:
         board["cursors"][agent] = max(event["read_ids"])
     if "claim" in choice:
@@ -93,6 +94,8 @@ def apply(board, event):
         msg.update(kind="failed", reason=event["failure"], evidence=event["evidence"])
     else:
         return
+    if board.get("immediate") and "ranks" in msg:
+        msg["costs"] = msg.pop("ranks")
     board["mail"].append(msg)
     if len(board["mail"]) > CAPACITY:
         board["mail"].pop(0)

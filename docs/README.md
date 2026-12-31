@@ -4,7 +4,8 @@ Start with the [project README](../README.md) for setup and the dashboard previe
 
 ## Current guides
 
-- [Matrix island comparison](swarm-experiment.md) covers matched offline replay, isolation and the gated pilot.
+- [Synthetic routing experiment](cvrp-swarm.md) covers the two-block feasibility gate, private final assessment and communication control.
+- [Matrix equipment check](swarm-experiment.md) covers offline replay, isolation and the original migration policy.
 
 - [Operations](OPERATIONS.md): nightly execution, subscription routing, accounting, recovery and scheduled tasks.
 - [Architecture and contracts](RESEARCH-IMPLEMENTATION.md): model registry, routing, workers, experiments, development memory and evidence.

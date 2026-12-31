@@ -1,5 +1,13 @@
 # Errors and lessons
 
+## 2026-12-30 · Check the scoring lock before selection
+
+The first CVRP replay kept final inputs out of search, but a second scoring attempt
+could still revisit development selection before checking the consumed marker.
+Check the marker first, freeze every winner, then create the first final case. A
+failure after that point consumes the assessment. The regression test checks that
+even the selector cannot run twice.
+
 ## 2026-12-30 · A cancelled proposal still had a pending claim
 
 The normal repository check also populated two legacy public benchmark caches on first
