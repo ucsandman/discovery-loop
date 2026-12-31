@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a synthetic CVRP feasibility gate with 18 decisions per block. A five-arm protocol compares same-turn sharing against isolated peers with identical duplicate suppression. Final scoring is single-use. Matrix replay remains an offline equipment check.
+
 - Added an opt-in, development-only matrix island comparison and a local dashboard for scripted replay. The independent control keeps each peer's new observations, AST fingerprints, routing and parents private. The normal nightly policy stays unchanged.
 
 - Claim Notary registry: 45 public receipts (`receipts/README.md`). Our own paper checked first: all 10 rows of Table 2 hold. 23 outside claims: 9 do not hold (8 Hyra records cross the square's edge by up to 7.7e-10 and overlap; Abiyev N=104 misses by 2.1e-12 in squared distance), 9 cannot be decided because no coordinates were published. Nightly re-check workflow, corrections log, issue form for receipt requests, centred JSON and unpublished-artifact cards.
