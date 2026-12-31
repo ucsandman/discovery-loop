@@ -1,5 +1,13 @@
 # Errors and lessons
 
+## 2026-12-30 · Validate the gate against its inputs
+
+Checking a report checksum alone let rewritten aggregate fields disagree with the
+verified slot history. Recompute the gate from saved proposals, checker evidence
+and ledgers. Refuse missing clones instead of recreating them during validation.
+Keep the report out of subsequent prompts. A separate marker at the gate records
+consumption even if the study loses its own assessment marker.
+
 ## 2026-12-30 · Check the scoring lock before selection
 
 The first CVRP replay kept final inputs out of search, but a second scoring attempt

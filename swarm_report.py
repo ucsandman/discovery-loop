@@ -75,6 +75,10 @@ def summarize(arm):
                     "turn",
                     "agent",
                     "status",
+                    "direction",
+                    "fingerprint",
+                    "proposal_hash",
+                    "rejection",
                     "reason",
                     "failure",
                     "plan",
@@ -104,6 +108,115 @@ def interval(deltas):
         "mean": statistics.mean(deltas),
         "percentile95": [samples[49], samples[1949]] if len(deltas) > 1 else None,
         "paired": deltas,
+    }
+
+
+def learning(rows):
+    """Development-only diagnostics after all arms finish. Never used to construct prompts."""
+    operations = {}
+    directions = {}
+    failures = Counter()
+    advances = []
+    offers = adopted = improved_after_adoption = 0
+    for row in rows:
+        gains = {}
+        for event in row["trace"]:
+            plan = event["plan"]
+            parents = list(plan["parent_hashes"])
+            offers += int("offer" in plan)
+            if "adopted" in plan:
+                parents.append(plan["adopted"])
+                adopted += 1
+            outcome = event["status"]
+            if outcome == "valid":
+                # The frozen starter has zero gain. Compare with the strongest actual input.
+                gain = event["selection_gain"]
+                delta = gain - max(gains.get(key, 0.0) for key in parents)
+                gains[event["candidate_hash"]] = gain
+                outcome = "beat_parents" if delta > 0 else "no_advance"
+                if delta > 0:
+                    improved_after_adoption += int("adopted" in plan)
+                    advances.append(
+                        {
+                            "block": row["block"],
+                            "turn": event["turn"],
+                            "agent": event["agent"],
+                            "candidate": event["candidate_hash"],
+                            "delta": delta,
+                            "evidence": event["evidence"],
+                        }
+                    )
+            else:
+                failures[event.get("failure") or event.get("reason") or outcome] += 1
+            for table, tag in ((operations, plan["operator"]), (directions, event.get("direction", "unlabeled"))):
+                table.setdefault(tag, Counter())[outcome] += 1
+    return {
+        "operators": {k: dict(v) for k, v in operations.items()},
+        "directions": {k: dict(v) for k, v in directions.items()},
+        "failure_counts": dict(failures),
+        "advances": advances,
+        "offered_turns": offers,
+        "reported_adoptions": adopted,
+        "beat_parents_after_adoption": improved_after_adoption,
+    }
+
+
+def review(cfg, rows):
+    """Expose the allocation and every imbalance. Never equalize by dropping an attempt."""
+    work = ("slots", "physical_calls", "evaluations", "cells", "charged_units", "lost", "unsettled")
+    differences = []
+    costs = []
+    for block in range(cfg["replicates"]):
+        group = [r for r in rows if r["block"] == block]
+        if len({tuple(r["incumbent"]) for r in group}) != 1:
+            raise ValueError("unmatched reference scores")
+        unequal = {k: {r["arm"]: r[k] for r in group} for k in work if len({r[k] for r in group}) > 1}
+        if unequal:
+            differences.append({"block": block, "by_arm": unequal})
+        costs.append(
+            {
+                "block": block,
+                "by_arm": {
+                    r["arm"]: {
+                        "solver_seconds": r["solver_seconds"],
+                        "input_tokens": r["usage"].get("input_tokens") if r["usage_complete"] else None,
+                        "output_tokens": r["usage"].get("output_tokens") if r["usage_complete"] else None,
+                        "reported_units": r["reported_units"],
+                        "charged_units": r["charged_units"],
+                    }
+                    for r in group
+                },
+            }
+        )
+    by_arm = {}
+    for arm in cfg["strategies"]:
+        group = [r for r in rows if r["arm"] == arm]
+        by_arm[arm] = learning(group)
+        by_arm[arm]["usage"] = {
+            k: sum(r[k] for r in group)
+            for k in ("prompt_bytes", "communication_bytes", "solver_seconds", "check_seconds")
+        }
+        for k in ("input_tokens", "output_tokens", "cached_input_tokens"):
+            by_arm[arm]["usage"][k] = (
+                sum(r["usage"][k] for r in group)
+                if all(r["usage_complete"] and k in r["usage"] for r in group)
+                else None
+            )
+    next_checks = []
+    if differences or any(r["lost"] or r["unsettled"] for r in rows):
+        next_checks.append("Investigate unmatched work and failed calls before comparing efficiency.")
+    if any(r["invalid"] for r in rows):
+        next_checks.append("Inspect rejected mutations by operator and failure category.")
+    if any(r["duplicates"] for r in rows):
+        next_checks.append("Compare repeated structures and skipped evaluations by arm.")
+    if "C" in by_arm:
+        next_checks.append("Review offered sources and parent gains. Reported adoption alone cannot establish benefit.")
+    return {
+        "development_only": True,
+        "by_arm": by_arm,
+        "unequal_blocks": differences,
+        "realized_costs": costs,
+        "next_checks": next_checks or ["Review how often later proposals beat their parents."],
     }
 
 
@@ -172,6 +285,7 @@ def compare(cfg, rows):
         ),
         "totals": totals,
         "contrasts": contrasts,
+        **({"research": review(cfg, rows)} if cfg.get("benchmark") == "synthetic-cvrp" else {}),
         "rows": rows,
     }
 
@@ -187,8 +301,14 @@ def dashboard(root):
             if path.resolve() != path or path.stat().st_size > 8_000_000:
                 raise ValueError("invalid comparison file")
             study = ev.load(path)
-            if study["config_hash"] != ev.digest(ev.load(path.parent / "manifest.json")):
+            manifest = ev.load(path.parent / "manifest.json")
+            if study["config_hash"] != ev.digest(manifest):
                 raise ValueError("comparison manifest mismatch")
+            if manifest.get("benchmark") == "synthetic-cvrp" and manifest["version"] >= 3:
+                from swarm_cvrp import completion
+
+                if ev.load(path.parent / "completed.json") != completion(path.parent, study):
+                    raise ValueError("changed comparison")
             studies.append(study)
         except (OSError, TypeError, KeyError, ValueError):
             rejected += 1

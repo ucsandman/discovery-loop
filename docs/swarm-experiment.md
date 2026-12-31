@@ -85,7 +85,7 @@ the binary, service or inference stack. No Spool source or dependency is incorpo
 From the repository root with the existing Python 3.12 development setup, run
 
 ```powershell
-python swarm.py --strategy all --replicates 4 --calls 9 --seconds 5 --run-id matrix-replay-01
+python swarm.py --strategy all --replicates 4 --calls 9 --seconds 5 --run-id matrix-equipment-03
 ```
 
 Use a new ID with `--strategy A`, `B`, `C` or `D` for a diagnostic. To stress isolation, run

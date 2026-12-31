@@ -17,9 +17,38 @@ function fact(label, value) {
   pair.append(node('dt', label), node('dd', value));
   $('facts').append(pair);
 }
+function review() {
+  const data = study.research;
+  $('research').hidden = !data;
+  if (!data) return;
+  const n = data.unequal_blocks.length;
+  $('verdict').textContent = (study.assessment ? 'C minus E · ' + study.assessment.decision + '. ' : '') +
+    n + ' blocks with unequal calls, evaluations or charges. Token use and runtime can differ under equal caps.';
+  $('followup').textContent = data.next_checks.join(' ');
+  $('diagnostics').replaceChildren();
+  for (const [arm, stats] of Object.entries(data.by_arm)) {
+    const row = document.createElement('details');
+    row.append(node('summary', arm + ' · ' + labels[arm] + ' · ' + stats.advances.length + ' proposals beat their parents'));
+    if (arm === 'C') row.append(node('p', stats.offered_turns + ' offers · ' + stats.reported_adoptions +
+      ' reported adoptions · ' + stats.beat_parents_after_adoption + ' beat the strongest input'));
+    for (const [operator, counts] of Object.entries(stats.operators)) {
+      row.append(node('p', operator + ' · ' + Object.entries(counts).map(([k,v]) => v + ' ' + k.replaceAll('_',' ')).join(' · ')));
+    }
+    const u = stats.usage;
+    row.append(node('p', u.prompt_bytes + ' prompt bytes · ' + u.communication_bytes + ' coordination bytes · ' +
+      (u.input_tokens == null ? 'token usage unavailable' : u.input_tokens + ' input tokens · ' + u.output_tokens + ' output tokens')));
+    $('diagnostics').append(row);
+  }
+  for (const block of data.unequal_blocks) {
+    $('diagnostics').append(node('p', 'Block ' + (block.block + 1) + ' · ' +
+      Object.entries(block.by_arm).map(([k,values]) => k.replaceAll('_',' ') + ' ' +
+        Object.entries(values).map(([a,v]) => a + ' ' + v).join(' / ')).join(' · ')));
+  }
+}
 function detail() {
   const r = study.rows.find(item => item.arm === $('inspect').value && item.block === Number($('block').value));
   $('facts').replaceChildren();
+  if (study.orders) fact('Run order', study.orders[r.block].split('').join(' → '));
   fact(study.stage ? 'Development costs' : 'Median ranks · 2, 3, 4', r.incumbent.join(' / ') + ' → ' + r.ranks.join(' / ') + ' · lower is better');
   if (study.stage) fact('Development gain', pct(r.gain));
   if (r.held_back_gain != null) fact('Final mean gain', pct(r.held_back_gain));
@@ -58,7 +87,7 @@ function show() {
     'Counts sum across blocks. Gain is the best qualifying relative score increase on one size, with no regressions.';
   $('allocation').textContent = study.blocks + (study.blocks === 1 ? ' block' : ' blocks') + ' · up to ' + study.calls + ' proposals per arm per block · ' + (study.stage ? '4 development cases' : '9 cells') + ' per evaluation · ' +
     study.seconds + ' s per cell · ' + study.unit_cap_per_arm_block + ' accounting units per arm per block';
-  $('warning').textContent = (study.mode === 'synthetic replay' ? 'Scripted certificates only. ' : 'Development estimates only. ') +
+  $('warning').textContent = (study.mode === 'synthetic replay' ? 'Scripted certificates only. ' : 'Experimental results only. ') +
     (!study.complete ? 'Incomplete run. Lost slots retained.' : Object.keys(study.totals).length === 1 ?
       'Single strategy only.' : study.matched_counts_and_charges ?
       'Call counts, cell counts and charges match within blocks.' : 'Equal realized usage could not be established.');
@@ -77,10 +106,15 @@ function show() {
   }
   $('contrasts').textContent = Object.entries(study.contrasts).sort(([a], [b]) =>
     Number(b === study.primary) - Number(a === study.primary)).map(([name, val]) =>
-    (study.primary === name ? 'Primary final contrast ' : '') + name + ' ' + pct(val.mean) + (val.percentile95 ? ' (95% interval ' + val.percentile95.map(pct).join(' to ') + ')' : ' (one block)')).join(' · ');
+    (study.primary === name ? 'Primary final contrast ' : '') + name + ' ' + pct(val.mean) + (study.fixture ?
+      ' (scripted)' : val.percentile95 ? ' (95% bootstrap interval ' + val.percentile95.map(pct).join(' to ') + ')' : ' (one block)')).join(' · ');
   const estimate = study.screen?.estimate;
   if (estimate) $('contrasts').textContent = estimate.blocks + ' planned blocks · ' + estimate.calls + ' calls · ' +
     (estimate.tokens_at_D_rate ?? 'unknown') + ' tokens · ' + estimate.hours_at_D_rate + ' hours at the observed D rate';
+  if (study.screen?.pilot_options) $('contrasts').textContent = study.screen.pilot_options.map(p =>
+    p.blocks + ' C/E blocks · ' + p.calls + ' calls · ' + p.planned_solver_hours + ' solver hours · ' +
+    p.detectable_paired_sds.toFixed(2) + ' paired SDs').join(' | ');
+  review();
   optionList('inspect', arms.map(a => [a, a + ' · ' + labels[a]]));
   if (arms.includes('C')) $('inspect').value = 'C';
   optionList('block', Array.from({length:study.blocks}, (_, i) => [i, 'Block ' + (i+1)]));

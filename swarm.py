@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
@@ -119,11 +120,12 @@ class Arm:
     """The run lock serializes transitions, including claim compare-and-set and call reservations."""
 
     def __init__(self, root, cfg, rep, arm, engine, baseline):
-        self.cfg, self.rep, self.arm, self.engine = cfg, rep, arm, engine
+        self.cfg, self.rep, self.arm = deepcopy(cfg), rep, arm
         self.live = cfg["mode"] == "subscription"
         self.routes = cfg.get("benchmark") == "synthetic-cvrp"
-        self.adapter = engine if self.routes else ev
-        self.base = baseline
+        self.engine = deepcopy(engine) if self.routes else engine
+        self.adapter = self.engine if self.routes else ev
+        self.base = deepcopy(baseline)
         self.path = root / f"block-{rep}" / arm
         self.events = []
         self.board = board.new_board()
@@ -131,7 +133,7 @@ class Arm:
         self.ledgers = {}
         self.start = time.monotonic()
         self.elapsed = 0
-        self.reference = {**baseline, "candidate_path": "reference/solver.py", "iteration": -1}
+        self.reference = {**self.base, "candidate_path": "reference/solver.py", "iteration": -1}
         self.population = islands.new_population(self.reference)
         # B, C and E keep private memory and route breakers. Only A shares arm-wide history.
         self.private = arm in "BCE"
@@ -140,6 +142,8 @@ class Arm:
         for peer in range(3 if self.private else 1):
             home = self.path / f"peer-{peer}"
             ref = clone(root, home, self.path.parent / "reference")
+            if ev.load(ref / "result.json") != self.base:
+                raise ValueError("changed reference copy")
             self.adapter.verify(ref, cfg, rep, "reference", -1, baseline, exact=False)
             self.homes[peer] = home
             if self.live:
@@ -166,6 +170,10 @@ class Arm:
         return self.adapter.verify(
             self.folder(event["turn"]), self.cfg, self.rep, self.arm, event["turn"], event, self.base, exact=exact
         )
+
+    def known_fingerprints(self, agent):
+        prior = self.local(agent) if self.arm == "B" else self.events
+        return {e["fingerprint"] for e in prior if e.get("fingerprint")} | {self.base["fingerprint"]}
 
     def plan(self, turn):
         plan = islands.plan(self.population, turn, single=self.arm == "D")
@@ -251,16 +259,28 @@ class Arm:
             raise ValueError("stale slot or ancestry")
         if event["status"] not in {"valid", "invalid", "unavailable", "duplicate", "interrupted"}:
             raise ValueError("unknown slot outcome")
+        if self.routes:
+            if event["status"] != "valid" and any(
+                k in event for k in ("ranks", "selection_gain", "median_gain", "passes")
+            ):
+                raise ValueError("nonvalid slot supplied a measurement")
+            if "evidence" in event and event["status"] not in ("valid", "invalid"):
+                raise ValueError("unexpected evaluation evidence")
+            if "failure" in event and "evidence" not in event:
+                raise ValueError("unsupported failure detail")
+            if event.get("rejection") not in (None, "source_filter", "parse_error"):
+                raise ValueError("unsupported rejection detail")
+            known = self.known_fingerprints(event["agent"])
+            if ("evidence" in event or event["status"] == "duplicate") and (
+                (event.get("fingerprint") in known) != (event["status"] == "duplicate")
+            ):
+                raise ValueError("duplicate decision changed")
         if event["status"] in ("valid", "invalid") and "evidence" in event:
             self.checked(event, exact=restore)
         elif event["status"] == "valid":
             raise ValueError("no development evidence")
-        if event["status"] == "valid":
-            record = {**event, "iteration": turn, "candidate_path": f"slot-{turn}/solver.py"}
-            if not islands.admit(self.population, event["agent"], record, migrate=self.arm == "A"):
-                raise ValueError("unverified parent")
-        if self.arm == "C":
-            self.board["adopt"][event["agent"]] = None
+        if self.routes and event.get("direction", "other") not in board.ROUTE_DIRECTIONS:
+            raise ValueError("invalid direction")
         if self.arm == "C" and "choice" in event:
             agent = event["agent"]
             visible = board.inbox(self.board, agent, turn)["messages"]
@@ -270,12 +290,20 @@ class Arm:
             ):
                 raise ValueError("unauthorized coordination decision")
             derived = {k: v for k, v in event.items() if k not in ("acquired", "sent")}
-            board.apply(self.board, derived)
+            updated = deepcopy(self.board)
+            board.apply(updated, derived)
             if restore and event != derived:
                 raise ValueError("board evidence changed")
+            self.board = updated
             event.update(derived)
         elif any(key in event for key in ("sent", "choice", "acquired", "rechecked")):
             raise ValueError("unauthorized board data")
+        elif self.arm == "C":
+            self.board["adopt"][event["agent"]] = None
+        if event["status"] == "valid":
+            record = {**event, "iteration": turn, "candidate_path": f"slot-{turn}/solver.py"}
+            if not islands.admit(self.population, event["agent"], record, migrate=self.arm == "A"):
+                raise ValueError("unverified parent")
         self.events.append(event)
 
     def play(self, turn):
@@ -328,6 +356,9 @@ class Arm:
         if reply.get("error"):
             event.update(status="unavailable", reason=reply.get("error_kind") or "unknown")
         else:
+            if self.routes:
+                tag = board.decision(reply.get("idea"), agent, view["messages"]).get("direction")
+                event["direction"] = tag if tag in board.ROUTE_DIRECTIONS else "other"
             if self.arm == "C":
                 choice = board.decision(reply.get("idea"), agent, view["messages"])
                 if self.routes and "adopt" in choice:
@@ -350,18 +381,24 @@ class Arm:
     def propose(self, code, event, padding):
         if not ev.safe_code(code, ()):
             event.update(status="invalid")
+            if self.routes:
+                event["rejection"] = "source_filter"
             return
-        # Independent controls cannot learn that another peer has already tried this AST.
-        prior = self.local(event["agent"]) if self.arm == "B" else self.events
-        known = {e.get("fingerprint") for e in prior} | {self.base["fingerprint"]}
+        known = self.known_fingerprints(event["agent"])
+        if self.routes:
+            event["proposal_hash"] = ev.sha(code.encode())
         try:
             analysis = analyze_candidate(code, known)
         except (RecursionError, ValueError, OverflowError):
             event.update(status="invalid")
+            if self.routes:
+                event["rejection"] = "parse_error"
             return
         event["fingerprint"] = analysis["fingerprint"]
         if not analysis["valid"]:
             event.update(status="invalid")
+            if self.routes:
+                event["rejection"] = "parse_error"
         elif analysis["duplicate"]:
             event.update(status="duplicate")
         else:

@@ -1,5 +1,6 @@
 """Bounded coordination protocol. Only the host can attach measurements or assign a sender."""
 
+from copy import deepcopy
 import json
 
 DIRECTIONS = ("symmetry", "rank-reduction", "block", "flip", "portfolio", "sparse", "basis", "combine", "other")
@@ -39,7 +40,7 @@ def inbox(board, agent, turn):
     ]
     return {
         "unread": len(mail),
-        "messages": mail[-WINDOW:] if board.get("immediate") or board["read"][agent] else [],
+        "messages": deepcopy(mail[-WINDOW:]) if board.get("immediate") or board["read"][agent] else [],
         "claims": {k: v["owner"] for k, v in board["claims"].items() if v["until"] >= turn},
     }
 
@@ -96,7 +97,7 @@ def apply(board, event):
         return
     if board.get("immediate") and "ranks" in msg:
         msg["costs"] = msg.pop("ranks")
-    board["mail"].append(msg)
+    board["mail"].append(deepcopy(msg))
     if len(board["mail"]) > CAPACITY:
         board["mail"].pop(0)
         board["dropped"] += 1

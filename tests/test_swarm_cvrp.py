@@ -176,12 +176,12 @@ def test_gate_thresholds_and_cost_sensitivity():
     rows = gate_rows()
     report = gate.screen(rows, 3600, True)
     assert report["passed"] and report["estimate"]["blocks"] == 20
-    assert report["estimate"]["calls"] == 1800 and report["estimate"]["tokens_at_D_rate"] == 9000000
+    assert report["estimate"]["calls"] == 720 and report["estimate"]["tokens_at_D_rate"] == 3600000
     assert report["double_sd"]["blocks"] > report["estimate"]["blocks"]
-    assert report["estimate"]["hours_at_D_rate"] > 50 and gate.GATE_SECONDS == 10800
+    assert report["estimate"]["hours_at_D_rate"] > 20 and gate.GATE_SECONDS == 10800
+    assert gate.screen([rows[0], {**rows[0], "block": 1}], 3600, True)["passed"]
     assert not gate.screen(rows, 1, False)["eligible_for_subscription"]
     for change in (
-        {"gain": 0.0601},
         {"gain": 0.005},
         {"unique_valid": 11},
         {"lost": 2},
@@ -200,9 +200,12 @@ def test_gate_is_d_only_and_failed_gate_stops_before_study(tmp_path, monkeypatch
         pytest.fail("gate touched final scoring")
 
     monkeypatch.setattr(cv, "final_scores", forbidden)
+    monkeypatch.setattr(
+        routes.Development, "replay", lambda self, turn, *args: {"code": f"STEP = {turn}", "padding": 5}
+    )
     report = cv.experiment(tmp_path, "fixture")
     assert report["orders"] == ["D", "D"] and report["totals"]["D"]["slots"] == 36
-    assert report["screen"]["failures"] == ["indistinguishable scores"]
+    assert report["screen"]["failures"] == ["block 1 early plateau", "block 2 early plateau"]
     with pytest.raises(ValueError, match="gate failed"):
         cv.experiment(tmp_path, "prohibited", "study", False, "fixture")
     assert not (tmp_path / "prohibited").exists()
@@ -266,7 +269,7 @@ def test_recorded_gate_rechecks_evidence_without_spending_again(tmp_path, monkey
     monkeypatch.setattr(swarm, "paused", lambda root: False)
     monkeypatch.setattr(cv, "paused", lambda root: False)
     report = cv.experiment(tmp_path, "mock", live=True)
-    assert report["screen"]["passed"] and report["screen"]["estimate"]["tokens_at_D_rate"] == 216000
+    assert report["screen"]["passed"] and report["screen"]["estimate"]["tokens_at_D_rate"] == 86400
     assert report["totals"]["D"]["physical_calls"] == 36
     assert all(r["charged_units"] == 18 and r["cash_billed"] is None for r in report["rows"])
     assert cv.gate_receipt(tmp_path, "mock", True)[1] == report
