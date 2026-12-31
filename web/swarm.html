@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Island comparison · Discovery review</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/swarm.js" defer></script>
+</head>
+<body>
+<main class="shell" id="swarm">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow"><a href="/">Discovery review</a> / Matrix multiplication</p>
+      <h1>Island comparison</h1>
+      <p class="lede">Do solvers find lower ranks when they choose what to share?</p>
+    </div>
+    <div class="night-state"><span class="stamp neutral">Off by default</span>
+      <strong>Development only</strong><p>No scheduled runs or publication.</p>
+    </div>
+  </header>
+  <div class="slot-grid">
+    <section>
+      <label class="field">Saved experiment<select id="study"></select></label>
+      <p class="notice" role="status" id="notice">Reading saved comparisons…</p>
+    </section>
+    <section>
+      <label class="field">Offline strategy<select id="strategy">
+        <option value="ABCD">All four strategies</option><option value="A">A · Global migration</option>
+        <option value="B">B · Independent islands</option><option value="C">C · Voluntary sharing</option>
+        <option value="D">D · Single agent</option>
+      </select></label>
+      <div class="swarm-action"><button type="button" class="primary" id="replay" disabled>Run offline replay</button>
+        <p class="subtle">One scripted block, nine slots each. Reuses completed evidence. No model calls.</p></div>
+    </section>
+  </div>
+  <section id="comparison" hidden>
+    <div class="section-head"><div><p class="kicker" id="mode"></p><h2>Matched outcomes</h2></div></div>
+    <p id="allocation"></p><p class="notice" id="warning"></p>
+    <p class="scroll-note field-help">Scroll the table sideways for evaluation counts and usage.</p>
+    <div class="table-wrap trial-table-wrap" tabindex="0" aria-label="Strategy totals">
+      <table><thead><tr><th>Strategy</th><th>Mean gain</th><th>Valid unique</th><th>Repeats skipped</th>
+        <th>Invalid</th><th>Lost</th><th>Cells</th><th>Messages</th><th>Model calls</th><th>Charged units</th>
+      </tr></thead><tbody id="totals"></tbody></table>
+    </div>
+    <p class="field-help">Counts sum across blocks. Gain is the best qualifying relative score increase on one size, with no regressions. A higher gain is better.</p>
+    <p id="contrasts" class="next-step"></p>
+    <section class="island-evolution">
+      <h2>Trace a proposal</h2>
+      <div class="two">
+        <label class="field">Strategy<select id="inspect"></select></label>
+        <label class="field">Matched block<select id="block"></select></label>
+      </div>
+      <dl id="facts" class="card-facts"></dl>
+      <div id="lineage"></div>
+    </section>
+  </section>
+  <p class="footnote">A scripted replay checks the experiment machinery. It cannot establish a research gain. Accounting units track reservations and reported API equivalents. Cash and subscription quota are separate.</p>
+</main>
+</body>
+</html>

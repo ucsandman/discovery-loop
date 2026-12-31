@@ -82,9 +82,9 @@ def new_population(incumbent):
     }
 
 
-def plan(population, iteration):
+def plan(population, iteration, *, single=False):
     """Choose one frozen parent plan; callers reuse it for every paired provider."""
-    island_id = iteration % ISLAND_COUNT
+    island_id = 0 if single else iteration % ISLAND_COUNT
     parents = _ordered(population["islands"][island_id]["parents"])
     if not parents:
         raise ValueError("selected island has no verified parent")
@@ -102,13 +102,15 @@ def plan(population, iteration):
     }
 
 
-def admit(population, island_id, record):
+def admit(population, island_id, record, *, migrate=True):
     """Admit one development-verified program and share the global elite once."""
     parent = parent_from_record(record)
     if parent is None or isinstance(island_id, bool) or island_id not in range(ISLAND_COUNT):
         return False
     island = population["islands"][island_id]
     island["parents"] = _bounded([*island["parents"], parent])
+    if not migrate:
+        return True
     elite = _ordered(parent for item in population["islands"] for parent in item["parents"])[0]
     destination = population["islands"][(island_id + 1) % ISLAND_COUNT]
     destination["parents"] = _bounded([*destination["parents"], elite])

@@ -127,6 +127,14 @@ A small development-only probe can select `--targets`, lower `--time`, and set `
 
 `matrix_multiplication` opts into bounded solver-program islands inside the same `run_research` command. A run keeps three islands with no more than three independently development-verified program files each. Mutation uses one verified parent; when two distinct parents are available, alternating iterations can use governed crossover. Parent choice and the full prompt are frozen before paired providers run, and resume validates their hashes. These are populations of complete `solver.py` programs, not the `--workers` processes a solver may use internally. The current incumbent emits rank 26 for n=3 while the plugin's reference rank is 23; island membership is research continuity, not a record claim.
 
+### Optional matrix coordination experiment
+
+Run `python swarm.py --strategy all --replicates 4 --calls 9 --seconds 5 --run-id matrix-replay-01`
+for a matched offline comparison. Open **Compare island strategies** in the dashboard to
+inspect ancestry, communication, allocation and outcomes, or run a single-block replay.
+The [protocol, results and pilot boundary](docs/swarm-experiment.md) explain the synthetic
+certificates and independent controls. Nightly settings and promotion are separate.
+
 ## Sourced mission intake
 
 `arc_catalogue.py` reads `data/atlas/*.json` from a local ARC-AGI-N checkout. It does not pull Git, run upstream code, fetch source URLs, or copy card starter prompts into model requests. Each import validates file count, size, IDs, fields and public HTTPS source URLs, then writes a content-hashed snapshot under `runs/arc/`. The snapshot records the Git revision, whether the atlas has local changes, and a raw source-content hash. A failed refresh retains only a previously hash-validated snapshot and marks it stale; with no valid snapshot, the legacy benchmark schedule remains available.

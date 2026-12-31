@@ -46,6 +46,8 @@ STATIC_FILES = {
     "/prize": ("prize.html", "text/html; charset=utf-8"),
     "/prize.html": ("prize.html", "text/html; charset=utf-8"),
     "/prize.js": ("prize.js", "text/javascript; charset=utf-8"),
+    "/swarm": ("swarm.html", "text/html; charset=utf-8"),
+    "/swarm.js": ("swarm.js", "text/javascript; charset=utf-8"),
     "/favicon.svg": ("favicon.svg", "image/svg+xml"),
 }
 
@@ -829,6 +831,10 @@ def _handler(app: DashboardApp):
                     self._json(HTTPStatus.OK, app.evidence())
                 elif path == "/api/morning":
                     self._json(HTTPStatus.OK, app.morning())
+                elif path == "/api/swarm":
+                    from swarm_report import dashboard
+
+                    self._json(HTTPStatus.OK, {**dashboard(app.root), "csrf_token": app.csrf_token})
                 elif path == "/api/arc/catalogue":
                     self._json(HTTPStatus.OK, app.arc_catalogue())
                 elif path in {"/api/prizes", "/api/prize"}:
@@ -859,6 +865,21 @@ def _handler(app: DashboardApp):
                 if path == "/api/control":
                     result = app.update_control(payload)
                     self._json(HTTPStatus.OK, result)
+                elif path == "/api/swarm/replay":
+                    from swarm import run
+                    from swarm_evidence import config
+
+                    arm = payload.get("strategy")
+                    if set(payload) != {"strategy"} or arm not in ("ABCD", "A", "B", "C", "D"):
+                        raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_strategy", "Choose a replay strategy.")
+                    try:
+                        cfg = config(f"dashboard-{arm.lower()}", arm, 1, 9, 5, False, fixture="matched")
+                        report = run(cfg, app.runs / "swarm")
+                    except (OSError, ValueError, RuntimeError) as exc:
+                        raise ApiError(
+                            HTTPStatus.CONFLICT, "replay_blocked", "Replay busy or evidence changed."
+                        ) from exc
+                    self._json(HTTPStatus.OK, {"run": report["run"]})
                 elif path == "/api/value":
                     from value_ledger import attest
 

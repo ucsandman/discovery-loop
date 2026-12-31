@@ -1,5 +1,7 @@
 """Run application tests and each legacy plugin suite in a fresh interpreter."""
 
+import argparse
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -8,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", action="store_true", help="omit legacy benchmark downloads and Docker probes")
+    args = parser.parse_args()
     suites = [
         ["tests", "test_loop.py"],
         ["problems/cvrp/test_cvrp.py"],
@@ -15,9 +20,13 @@ def main():
     ]
     for number, paths in enumerate(suites, 1):
         print(f"Verification suite {number}/{len(suites)}: {', '.join(paths)}", flush=True)
+        options = ["-rs"] if args.offline else []
+        if args.offline and number > 1:
+            options += ["--deselect", f"{paths[0]}::test_verifier_ground_truth"]
         result = subprocess.run(
-            [sys.executable, "-m", "pytest", *paths, "-q", "-p", "no:xonsh"],
+            [sys.executable, "-m", "pytest", *paths, "-q", "-p", "no:xonsh", *options],
             cwd=ROOT,
+            env={**os.environ, "RUN_DOCKER_TESTS": "0"} if args.offline else None,
             timeout=300,
         )
         if result.returncode:
