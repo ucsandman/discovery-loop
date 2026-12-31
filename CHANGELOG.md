@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preregistered the C/E pilot before live data collection. Consistent D scores can pass. Balanced execution order, reconstructed gate evidence, one-use assessment markers and a post-run development review now cover the routing experiment.
+
 - Added a synthetic CVRP feasibility gate with 18 decisions per block. A five-arm protocol compares same-turn sharing against isolated peers with identical duplicate suppression. Final scoring is single-use. Matrix replay remains an offline equipment check.
 
 - Added an opt-in, development-only matrix island comparison and a local dashboard for scripted replay. The independent control keeps each peer's new observations, AST fingerprints, routing and parents private. The normal nightly policy stays unchanged.

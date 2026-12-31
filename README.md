@@ -129,10 +129,15 @@ A small development-only probe can select `--targets`, lower `--time`, and set `
 
 ### Optional solver coordination experiment
 
-Run `python swarm_cvrp.py gate --run-id cvrp-replay-02` for a scripted, offline
-two-block check of the single-agent control. The fixture returns a stop
-decision (exit 1). Open **Compare island strategies** in the dashboard for the saved
-gate, allocations and ancestry. See the [synthetic CVRP protocol](docs/cvrp-swarm.md)
+Run the scripted D gate, then compare sharing with duplicate suppression alone offline.
+
+```powershell
+python swarm_cvrp.py gate --run-id gate-ce-03
+python swarm_cvrp.py pilot --blocks 10 --run-id pilot-ce-03 --gate gate-ce-03
+```
+
+Open **Compare island strategies** in the dashboard for the saved gate, development
+review, allocations and ancestry. See the [synthetic CVRP protocol](docs/cvrp-swarm.md)
 for thresholds, cost planning and the primary comparison of sharing versus identical
 duplicate suppression. The [matrix replay](docs/swarm-experiment.md) checks equipment
 only. Neither experiment runs on the nightly schedule or promotes a solver.

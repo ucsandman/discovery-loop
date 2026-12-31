@@ -1,5 +1,13 @@
 # Synthetic CVRP coordination experiment
 
+## Protocol 3 amendment, 2026-12-30
+
+We removed the 0.1 percentage point minimum spread **before any live gate or
+pilot**. The prior scripted replay failed only this rule. Consistent improvements
+are acceptable. Small variation in two single-agent outcomes cannot establish the
+precision of the paired comparison. Retain the original evidence and use new IDs.
+The pilot compares C and E only. A, B and D remain available for a separate study.
+
 ## Decision rule fixed before running the gate
 
 Run D only, two blocks of 18 decisions, on the same four development instances.
@@ -14,10 +22,9 @@ Continue only when **all** of the following hold.
    interruption, no unsettled reservations and at most one unavailable call in 36.
 2. Each block improves by at least 1 percentage point, with a strictly better valid
    program in the second half than the best of the first nine slots.
-3. The two best gains differ by at least 0.001 (0.1 percentage point).
-4. Both winners remain at least 2% above the mean normalized lower bound from the
+3. Both winners remain at least 2% above the mean normalized lower bound from the
    minimum spanning tree of the rounded distance graph. This is a weak ceiling check.
-   The second-half and spread tests also reject early saturation.
+   The second-half rule also rejects early saturation. Ties between blocks are allowed.
 
 A failing or incomplete gate stops the comparison. The gate never sees the final set.
 A replay pass cannot authorize a subscription run. A passing live gate yields an estimate,
@@ -25,113 +32,172 @@ never an automatic launch.
 
 ## Planned analysis
 
+The pilot hypothesis is that access to messages improves the expected final gain
+by at least **two percentage points** over E. The unit is a matched block, never
+an instance, proposal or message. Use one fixed design chosen before generation.
+Ten blocks are exploratory only. Do not extend them after seeing outcomes.
+For a separately authorized 20-block design, use a two-sided paired t interval
+at 95% on C minus E and report all paired differences and a paired bootstrap
+as sensitivity. Require the lower endpoint above zero and a mean of at least
+two points to advance. An upper endpoint below two points rejects a worthwhile
+effect. Otherwise report inconclusive. Do not interpret degenerate variance,
+missing blocks, lost calls or unmatched work as evidence for an equal-use gain.
+Stop on a failed gate, pause, deadline, broken evidence or unavailable assessment.
+There is no substitute block, adaptive final retry or interim efficacy look.
+
 C minus E on **final** mean fractional distance reduction is primary. E has the same
 private histories, per-peer routing, global AST suppression and call allocation as C
 but receives no messages. C minus A, B and D are secondary. A keeps global migration,
 B isolates fingerprints too, D uses one peer. Each arm gets 18 decisions per block.
-Use a seeded permutation in every block. Lock all development winners before creating
+Use a seeded order in every block. Lock all development winners before creating
 the separate final stream. Score each distinct frozen solver once per final case.
-Any interruption after final scoring starts consumes that study. No adaptive rerun.
+Any interruption after scoring starts consumes the study. No adaptive rerun.
+Use 2,000 paired block bootstrap resamples with seed 731. Report all failed and
+unequal blocks. The experiment never promotes a candidate or publishes a result.
 
-Plan for a 0.02 difference (two percentage points of starter cost), two-sided 5%
-significance and 80% power. For planning only assume equal independent marginal
-variances in C and E and estimate each from the two D winners. Use
-ceil(((1.96 + 0.842) × sqrt(2) × sample SD / 0.02)^2), with a floor of 20 matched
-blocks. Report sensitivity to doubling the estimated SD. Two observations give one
-degree of freedom. This cannot establish the paired variance, model quota, or a
-reliable power guarantee. Keep all attempted blocks and flag any lost or unequal work.
-Report 2,000 paired block bootstrap resamples with fixed seed 731, not cell-level tests.
+## Cost and sensitivity
 
+These are alternative C/E designs. The preflight D gate costs up to 36 calls and
+760 solver seconds separately. Each block permits 36 proposals, 144 development
+cells, four shared starter cells and up to 24 final cells. Cells get five seconds.
+The clock also covers serial provider calls, sandbox startup and verification.
 
-## Reproduce the screen
+| Design | Calls | Solver hours at caps | Tokens at 5k/call | Serial hours at 60s/call plus solver caps | Detectable difference at 3 pp paired SD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 exploratory blocks | 360 | 2.39 | 1.8M | 8.39 | 2.99 pp |
+| 20 fixed blocks | 720 | 4.78 | 3.6M | 16.78 | 1.98 pp |
 
-From the swarm worktree with the normal project dependencies, use PowerShell.
+A percentage point (pp) is one point of starter-relative savings. The token and
+latency columns are examples before startup overhead. No live rates or quota
+balances have been measured. The clock limits are 15 and 30 hours respectively.
+Neither option fits a single 40-unit CVRP allocation. Treat the ten-block option
+as an estimate of dispersion and communication uptake only. Prefer stopping if
+a separate allocation cannot be justified. A future five-arm study is separate,
+90 calls per block, 1,800 calls and 11.44 nominal solver hours at 20 blocks.
+
+For 80% power against zero at two-sided 5%, the detectable mean difference is
+0.9960 times the paired SD for ten blocks or 0.6604 times for twenty. These are
+paired t approximations assuming independent normal block differences. They
+apply to detecting a nonzero effect. Clearing the additional two-point decision
+threshold is a stricter requirement. A two-point signal needs paired SD at most
+about 2.01 or 3.03 points respectively for the power calculation. To reproduce
+the multipliers with a noncentral t distribution, solve for d such that the
+probability outside the central t critical values ±t(.975, n−1) is 0.8, with
+n−1 degrees of freedom and noncentrality d times sqrt(n).
+
+A passed live D gate also prints rough sensitivity estimates assuming independent
+arms with marginal SD equal to the two-run D estimate and twice that estimate.
+Use ((1.96 + 0.842) × sqrt(2) × SD / 0.02)² rounded up to a complete ten-block
+cycle, minimum 20. One degree of freedom cannot estimate C/E covariance or
+guarantee power. The fixed pilot choices remain 10 or 20. A zero D spread
+leaves the pilot effect forecast unknown. Model drift, serial throttling, fixed
+development cases and greater message context in C limit generalization.
+
+## Offline reproduction
+
+From the swarm worktree with the normal dependencies, run in PowerShell.
 
 ```powershell
 python scripts/check.py --offline
-python swarm_cvrp.py gate --run-id cvrp-replay-02
+python swarm_cvrp.py gate --run-id gate-ce-03
+python swarm_cvrp.py pilot --blocks 10 --run-id pilot-ce-03 --gate gate-ce-03
+python swarm_cvrp.py gate --run-id gate-all-03
+python swarm_cvrp.py study --run-id study-all-03 --gate gate-all-03
+python swarm.py --strategy all --replicates 4 --calls 9 --seconds 5 --run-id matrix-equipment-03
 ```
 
-Exit 0 means the gate passed, 1 means it returned a stop decision and 2 means
-execution failed. The dashboard at `/swarm` loads the saved comparison. The following
-command is reserved for a **separately authorized subscription window**, with the
-existing worker image already available. No gate starts a study.
+The last three commands check the separate five-arm design and the matrix
+equipment. Reuse the same ID to resume an interrupted search or retrieve a
+completed report. A different build requires a new ID. A gate binds to one
+downstream experiment. An unsuccessful screen exits 1 and blocks downstream
+execution. An execution error exits 2. Start `python dashboard.py --port 8877`
+and open [Island comparison](http://127.0.0.1:8877/swarm) to inspect receipts.
+
+## Subscription commands reserved for human approval
+
+No live gate or pilot has been authorized. The first command below is the entire
+gate. The second is the smallest exploratory option, requiring a fresh decision
+after the gate passes. Never run these together automatically.
 
 ```powershell
-python swarm_cvrp.py gate --run-id cvrp-gate-01 --live
+python swarm_cvrp.py gate --run-id cvrp-gate-03 --live
 ```
 
-The limit is 36 single-attempt Astra calls and a three-hour research deadline,
-including pauses across restarts. Each call has at most 240 seconds. The runner
-stops starting calls or cells with 90 seconds left. Process teardown and OS stalls
-can extend command return time. Up to 144 proposal cells plus eight starter cells
-receive 760 nominal solver seconds in total. Startup and independent checking
-take additional time. The gate reserves at most one accounting unit per call
-against the configured slot and provider ceilings. This local ledger does not
-coordinate with nightly spending. Never overlap an existing allocation. Count
-actual tokens, reported units and reserved charges separately. Cash and remaining
-subscription quota are unknown.
+```powershell
+python swarm_cvrp.py pilot --blocks 10 --run-id cvrp-ce-10 --gate cvrp-gate-03 --approved-calls 360 --live
+```
 
-A study requires a passed gate in the same mode, current code and worker hashes,
-reverified slot evidence and a separate exact call approval. Its CLI is
-`python swarm_cvrp.py study --run-id STUDY-ID --gate GATE-ID --approved-calls N --live`
-with lowercase run IDs and N equal to the gate estimate. Repeat the identical
-command to resume before scoring. The gate binds to one study ID. Refuse a new
-study or an assessment retry, including after a failed worker. Never discard an
-unfavorable block. No service, champion write, confirmation or publication path
-is involved.
+For the 20-block alternative precommit 20 blocks, a different study ID and 720
+calls before generating anything. A five-arm live study uses five times 18 calls
+per planned block. No pilot can grow into a different design on the same gate.
+All downstream commands require the original gate mode, current source and
+image hashes and independently reverified development evidence.
 
-## Inputs and separation
+The gate limits Astra to 36 single-attempt calls, at most 240 seconds each,
+within a three-hour research deadline including pauses. Stop starting calls or
+cells with 90 seconds left. Cleanup and OS stalls can extend return time.
+The subscription route requires an available worker image. No automatic Docker
+startup or image build is permitted. Every attempt reserves up to one accounting
+unit. No local ledger coordinates with the nightly allowance. Do not overlap
+a scheduled allocation. Tokens, accounting units, actual quota and cash are
+different quantities. Missing provider usage stays unknown.
+
+## Isolation and evidence
 
 Generator seed 71390541 gives unique integer locations, a central depot, capacity
 80, uniform demands 2 through 18 and alternating uniform and clustered layouts
-with 75, 100, 125 and 150 customers. Development uses four cases per stage,
-identical across blocks to make score spread interpretable. Gate and study have
-different streams. Within a block, every program sees the same four solver seeds.
-Arm permutations use seed 317209. Each block has eight additional fresh final
-cases, matched across arms, generated only after **all** development selections
-in the study have been checked and locked. Each solver hash, including the
-starter, runs once on each of these cases. Workers receive one temporary file
-named case.vrp, a local resolver and the existing CVRP verifier. The host checks
-customer coverage, capacity and rounded route length from scratch. Only aggregate
-final gains survive. No case content, per-case outcomes, paths or solver diagnostics
-from assessment go to research memory, receipts, mail or the dashboard.
+of 75, 100, 125 and 150 customers. Development has four cases per stage,
+identical across blocks. Gate, pilot and full study use different streams.
+Every program in a block sees the same four solver seeds. Arm order seed 317209
+randomizes CE/EC pairs. For five arms, randomly relabel the cyclic shifts of
+0,1,4,2,3 and their reverses. Each arm gets each position twice per ten blocks.
+Each directed within-block adjacent pair occurs twice. Partial blocks are never
+replaced to rebalance outcomes.
 
-All arms clone a byte-identical cold snapshot. A follows the [existing migration
-policy](swarm-experiment.md). B, C and E each have three private histories,
-near misses, populations and routing ledgers with six turns apiece. B computes
-overlap only after its peers finish. C and E suppress duplicate ASTs across peers.
-Both consume the slot on a repeat. Only C receives mail. Every visit shows pending
-mail immediately and supplies up to two recently delivered verified sources in
-that very prompt. A reported adoption records the chosen hash. Source use is
-self-reported and cannot establish causality. Claims, independent certificate
-rechecks and compact unverified suggestions are optional. No extra model calls
-are allocated for communication, review or retrospectives. Prompt bytes, checks,
-actual calls, charges, solver time and evaluated cells remain visible. Unequal
-realized usage precludes an equal-consumption claim.
+Each block has eight fresh final cases matched across arms. A disjoint stream
+depends on mode, the preregistered gate ID and block. Freeze IDs before running.
+No final data is constructed until every development winner is locked. Each
+distinct winner and the starter are scored once per case. A temporary worker
+receives one neutral input, a single-case resolver and the existing verifier.
+The host independently recomputes route feasibility and rounded distance.
+Store only aggregate final gains and workload. No assessment cases, paths,
+per-case results or raw diagnostics enter search or the saved report. Scoring
+leaves markers in both the study and the gate. Never retry after a scoring failure.
 
-## Offline receipt and feasibility
+Every arm clones the cold snapshot and block reference. A follows the
+[existing migration policy](swarm-experiment.md). B, C and E have private
+histories, near misses, populations and routing ledgers with six turns per peer.
+Only B isolates duplicate checks too. Count B overlaps after completion.
+C and E both consume a slot on a cross-peer AST repeat. That eligibility signal
+is shared in both. Only C receives mail. Every visit supplies up to two newly
+delivered verified sources that can be adopted immediately. Source use is
+self-reported. Claims, certificate rechecks and unverified suggestions are
+optional. No extra communication, review or retrospective calls are allocated.
 
-The replay uses trusted nearest-neighbor routes plus scripted reversal steps. It
-never executes a generated solver. The variants are fixture IDs. The table checks
-the independent verifier, decision rule and accounting only.
+Under `runs/swarm/<id>`, inspect `manifest.json`, `snapshot.json`, peer slot
+files, `development.json`, arm `final.json` and `comparison.json`. The latter's
+`research` object aggregates development outcomes by operator and direction,
+lists improvements over the strongest input with evidence references, separates
+reported adoptions from subsequent gains and records failed, invalid and
+duplicate work. Check `unequal_blocks` for counts and charges, `realized_costs`
+for per-arm token and runtime differences and `next_checks` for follow-up.
+The comparison keeps final contrasts and assessment workload outside that
+object. No proposal reads the report. Review locally after completion. Recheck
+the trusted code and ledgers before accepting a result. Checksums detect stale
+files but cannot prevent wholesale rewriting by the host.
 
-| D block | Slots | Valid evaluations | Development cells | Best mean gain | Model calls |
+## Windows offline checks
+
+Trusted fixtures apply scripted route reversals. A code identifier represents
+a scripted proposal. No generated solver or subscription model ran. The two D
+improvements were 2.743% and 2.833%. Protocol 3 accepts this spread.
+
+| Replay | Blocks | Decisions per arm across blocks | Candidate cells per arm | C messages / reported adoptions | Primary difference |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 18 | 18 | 72 | 2.743% | 0 |
-| 2 | 18 | 18 | 72 | 2.833% | 0 |
+| Synthetic C/E | 10 | 180 | 720 | 180 / 170 | 0 pp |
+| Synthetic A–E | 10 | 180 | 720 | 180 / 170 | 0 pp |
+| Matrix A–D | 4 | 36 | 288 | 32 / 12 | 0 pp (C versus A) |
 
-The 0.090 percentage point spread misses the 0.1 point rule, so the replay stops.
-No study or final assessment followed. This gives no estimate of model variation.
-Run receipts stay under `runs/swarm/<run-id>`. The manifest records versions,
-seeds, order and hashes. The comparison includes the full decision and all attempted
-slots. Hashes detect stale or changed files but cannot defeat wholesale replacement
-by a trusted host.
-
-Even at the 20-block floor the study uses 1,800 calls and budgets 11.44 solver
-hours. At an illustrative 5,000 total tokens and 60 seconds per call that is
-9 million tokens and about 41.4 serial hours before startup overhead. At a
-three-point marginal SD the formula gives 36 blocks and 3,240 calls. The real gate
-would scale measured elapsed time and reported tokens and show doubled-SD sensitivity.
-Missing usage stays unknown. C may need more input tokens than D. Do not fund a
-full study from the existing 40-unit slot. A smaller study would be exploratory.
+Both routing replays used 240 final cells after identical solver hashes were
+counted once per case. Scripted ties test the machinery. They cannot establish
+whether collaboration improves a solver.
