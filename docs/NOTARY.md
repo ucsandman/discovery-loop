@@ -107,8 +107,8 @@ nothing.
 
 Claims that hold include AlphaEvolve's N=26 and N=32, ThetaEvolve's zero-tolerance N=26, Jason Liang's N=27 and N=51,
 Arnold Castro's N=84, Audrey Hillenbrand's N=112, ocelopus, blankline and Hyra's N=34. The ShinkaEvolve claim has no
-Sakana coordinate file; the copy in the ThetaEvolve repository is a valid packing 1.2e-8 below the claimed sum, so
-it was not used as Sakana's.
+Sakana coordinate file. The copy in the ThetaEvolve repository is a valid packing 1.2e-8 below the claimed sum. It may
+well be the same arrangement with slightly smaller circles, but it is not Sakana's own file, so it was not used.
 
 ## Deviations from the preregistration
 

@@ -5,7 +5,7 @@
   "path": null,
   "sha256": null
  },
- "card_sha256": "ee46811e801cb957651cf825fb2d1aedb37150736d8f645edc142130d376760a",
+ "card_sha256": "e9fa6a5e76bd7ac4ccbaa881d217b0c3fea70d50aaf327da0b2d8abe20d5cb42",
  "checks": [
   {
    "detail": "Circle packing in the unit square, maximise the sum of radii.",
@@ -13,7 +13,7 @@
    "result": "pass"
   },
   {
-   "detail": "No coordinates were published with this claim. No coordinate file from Sakana was found. A third-party copy in the ThetaEvolve repository (Results/CirclePacking/data.json, entry 'ShinkaEvolve') is a valid packing whose sum is 2.63598282664580639, 1.2e-8 below the claimed value, so it is not the packing this claim describes.",
+   "detail": "No coordinates were published with this claim. No coordinate file from Sakana was found. A third-party copy in the ThetaEvolve repository (Results/CirclePacking/data.json, entry 'ShinkaEvolve') is a valid packing whose sum is 2.63598282664580639, 1.2e-8 below the claimed value. Its gaps, 1.0e-8 to 2.1e-8 at every contact, fit taking 1e-8 off every radius, and the paper's own two sums differ by 26 times that. So it may well be the same arrangement with slightly smaller circles. It is not Sakana's own file, so it does not decide this claim.",
    "name": "artifact",
    "result": "undecided"
   }
@@ -33,9 +33,9 @@
   "Who found the packing or how. The notary checks the file, not its history.",
   "Anything about a file other than the one whose hash is printed on this receipt."
  ],
- "issued_on": "2026-11-26",
+ "issued_on": "2027-01-01",
  "measured": {},
- "receipt_sha256": "d76d54d145fa6cdec63ca7238ab3b4ce7bbbe4191d7db953cd7475a933fd5774",
+ "receipt_sha256": "4e092e4062cc12ff483c2ae1ab6fcb862bad19362762664db78683bf23b3d326",
  "rule": {
   "gain_agreement_pp": "0.01",
   "min_decimals": 10,

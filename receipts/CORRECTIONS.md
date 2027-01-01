@@ -6,3 +6,4 @@ versions that leave every outcome the same are not corrections; the nightly re-c
 
 | Date | Claim | Was | Now | Reason |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | shinkaevolve-n26 | insufficient_spec | insufficient_spec | The verdict is unchanged. The note said the ThetaEvolve copy is not the packing ShinkaEvolve describes. That was too strong: its gaps fit the same arrangement with slightly smaller circles |
