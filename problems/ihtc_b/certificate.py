@@ -82,7 +82,7 @@ def instance(t):
     return json.loads(data)
 
 
-def refresh(row):
+def refresh(row, *, cache=True):
     t = row["target"]
     raw = download(row["url"])
     solution = json.loads(raw)
@@ -90,10 +90,10 @@ def refresh(row):
     verified = check(x, solution)
     h = sha(raw)
     location = RUNS / "sources" / (h + ".json")
-    location.parent.mkdir(exist_ok=True, parents=True)
     if location.exists() and sha(location.read_bytes()) != h:
         raise ValueError("cached solution hash mismatch")
-    if not location.exists():
+    if cache and not location.exists():
+        location.parent.mkdir(exist_ok=True, parents=True)
         location.write_bytes(raw)
     cost = verified["cost"]
     best = min(cost, row["cell"])

@@ -265,7 +265,7 @@ def review_queue(root):
                 hashlib.sha256((path.parent / f).read_bytes()).hexdigest() == report["hashes"][f] for f in FILES
             ):
                 rows.append(path.parent.relative_to(root).as_posix())
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
     return rows
 

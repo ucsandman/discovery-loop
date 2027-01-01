@@ -13,7 +13,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def assemble(root, source, sample=False):
+def assemble(root, source, sample=False, *, read_only=False):
     from publish import _inside
     from problem_loader import load_problem
 
@@ -98,29 +98,31 @@ def assemble(root, source, sample=False):
         values=values,
         files={k: digest(v) for k, v in contents.items()},
     )
-    return _stage(root, out, manifest, contents)
+    return _stage(root, out, manifest, contents, read_only=read_only)
 
 
-def _stage(root, out, manifest, contents):
+def _stage(root, out, manifest, contents, *, read_only=False):
     from publish import _inside, scan_export
 
     for k, v in contents.items():
         scan_export(v.decode("utf8"))
         if Path(k).name != k:
             raise ValueError("unsafe name")
-    out.mkdir(parents=True, exist_ok=True)
+    if not read_only:
+        out.mkdir(parents=True, exist_ok=True)
     for k, v in contents.items():
         f = _inside(root, (out / k).relative_to(root).as_posix())
-        if f.exists():
+        if read_only or f.exists():
             if f.read_bytes() != v:
                 raise ValueError("package already exists with different contents")
         else:
             with f.open("xb") as stream:
                 stream.write(v)
     receipt = out / "manifest.json"
-    if receipt.exists() and json.loads(receipt.read_bytes()) != json.loads(json.dumps(manifest)):
+    if (read_only or receipt.exists()) and json.loads(receipt.read_bytes()) != json.loads(json.dumps(manifest)):
         raise ValueError("manifest changed")
-    atomic_json(receipt, manifest)
+    if not read_only:
+        atomic_json(receipt, manifest)
     return out
 
 
@@ -214,7 +216,7 @@ def hospital_package(folder, issues=None):
     return _stage(cert.RUNS, out, manifest, contents)
 
 
-def verify_package(root, key, require_approval=True):
+def verify_package(root, key, require_approval=True, *, read_only=False):
     from publish import approved_evidence, _inside
     from problem_loader import load_problem
 
@@ -256,12 +258,12 @@ def verify_package(root, key, require_approval=True):
                 raise ValueError("artifact mismatch")
             plugin.evaluate(str(path), e["artifact_targets"][rel])
         # Rebuilding is idempotent and checks all derived recipient files against source.
-        if assemble(root, src) != folder:
+        if assemble(root, src, read_only=read_only) != folder:
             raise ValueError("no matching claim")
     return m
 
 
-def _hospital_ready(root, withheld):
+def _hospital_ready(root, withheld, *, read_only=False):
     from problems.ihtc_b import certificate as cert
     from publish import _inside
     from scripts.publish_draft import IHTP_CREDIT
@@ -304,7 +306,7 @@ def _hospital_ready(root, withheld):
                     raise ValueError("superseded by the latest verified package")
                 if listing is None:
                     listing = cert.listing()
-                current = cert.refresh(listing[t])
+                current = cert.refresh(listing[t], cache=False) if read_only else cert.refresh(listing[t])
                 if current["best"] != proof["reference"]["best"] or current["best"] <= proof["python"]["cost"]:
                     raise ValueError(f"{t} published best changed to {current['best']}")
                 actual = cert.check(cert.instance(t), json.loads((folder / f"sol_{t}.json").read_bytes()))
@@ -325,15 +327,17 @@ def _hospital_ready(root, withheld):
     return found
 
 
-def ready(root, withheld=None):
+def ready(root, withheld=None, *, read_only=False):
     rows = []
     for path in (Path(root) / "runs/deliveries").glob("*/manifest.json"):
         if path.parent.name == "SAMPLE":
             continue
         try:
-            m = verify_package(root, path.parent.name)
+            m = verify_package(root, path.parent.name, read_only=read_only)
             rows.append(dict(problem=m["problem"], folder=path.parent.relative_to(root).as_posix()))
-        except (OSError, ValueError, TypeError, KeyError, RuntimeError, ImportError):
-            continue
-    rows.extend(_hospital_ready(Path(root).resolve(), withheld if withheld is not None else []))
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError, ImportError) as exc:
+            if withheld is not None:
+                withheld.append(dict(folder=path.parent.relative_to(root).as_posix(),
+                                     reason=str(exc) if isinstance(exc, ValueError) else "Package verification failed"))
+    rows.extend(_hospital_ready(Path(root).resolve(), withheld if withheld is not None else [], read_only=read_only))
     return rows
