@@ -252,7 +252,12 @@ Circle-packing alerts use the [Packomania sum-of-radii table](https://www.packom
 Run `python problems/circle_packing/records.py` to refresh the values and UTC check time together.
 The dashboard ignores the old baseline saved in a run and rechecks the decimal coordinates with
 the exact verifier. A missing, invalid or more than seven-day-old snapshot suppresses alerts and
-logs a warning. The four false positives from December 2026 are preserved by size and score in
+logs a warning. Nightly circle search attempts one refresh at startup if the snapshot cannot be used.
+Reports and approvals stay read-only. A refresh must cover all 5,112 December keys, including
+the sparse tail through 10,000. Every sum must be positive, finite and strictly increasing by n.
+The December 30 snapshot has 129 decreases, so comparisons remain disabled until a valid
+replacement is available. Never adjust source values to pass validation.
+The five false positives from December 2026 and January 1 are preserved by size and score in
 `problems/circle_packing/retired.json`. A better packing at the same size can still qualify.
 
 Supporting scripts:

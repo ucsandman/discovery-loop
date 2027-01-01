@@ -27,6 +27,7 @@ ROOT = HERE.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from morning_brief import publishable_now  # noqa: E402
 from research_state import read_json  # noqa: E402
 from retro import cross_model_provider  # noqa: E402
 
@@ -84,7 +85,7 @@ def run_rows(root, problem=None) -> list[dict]:
                 "evaluations": evaluations,
                 "best_gain": max(gains) if gains else None,
                 "confirmed": evidence.get("confirmed") is True,
-                "publishable": evidence.get("publishable") is True,
+                "publishable": publishable_now(Path(root), path, evidence),
                 "charged_usd": _finite(usage.get("charged")),
                 "retro": "n/a"
                 if kind == "validation"

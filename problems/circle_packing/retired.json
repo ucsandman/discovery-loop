@@ -2,5 +2,6 @@
   {"n": 101, "value": 5.259928816266, "baseline": 5.291939042347, "status": "retired", "reason": "below Packomania baseline"},
   {"n": 103, "value": 5.317769166253, "baseline": 5.346473029193, "status": "retired", "reason": "below Packomania baseline"},
   {"n": 104, "value": 5.343082925714, "baseline": 5.374249672894, "status": "retired", "reason": "below Packomania baseline"},
-  {"n": 105, "value": 5.369902862707, "baseline": 5.401448182925, "status": "retired", "reason": "below Packomania baseline"}
+  {"n": 105, "value": 5.369902862707, "baseline": 5.401448182925, "status": "retired", "reason": "below Packomania baseline"},
+  {"n": 112, "value": 5.548767199690, "baseline": 5.579854618222, "status": "retired", "reason": "below Packomania baseline"}
 ]

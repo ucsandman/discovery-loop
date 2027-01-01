@@ -185,8 +185,7 @@ def write_explanation(path, *, n, result, record, breaker, patterns_consulted, e
     s, circles, prov = result
     gap = None if record is None else s - record
     if record is None:
-        novelty = (f"no best-known value for n={n} in the repo's records table; "
-                   "this run establishes a verified baseline.")
+        novelty = f"Packomania comparison unavailable for n={n}. No record claim."
     elif gap > WIN_MARGIN:
         novelty = (f"BEATS the repo best-known {record:.12f} by {gap:.3e}. "
                    "Calibration only: beating the in-repo table is not a Packomania "
@@ -280,7 +279,7 @@ def _dashboard_summary(n, budget, seed, t_start, best, record, breaker,
     s, _, prov = best
     gap = None if record is None else s - record
     if record is None:
-        novelty = "no repo baseline for this n; run establishes a verified baseline."
+        novelty = "Packomania comparison unavailable. No record claim."
     elif gap > WIN_MARGIN:
         novelty = (f"beats repo best-known {record:.12f} by {gap:.3e} -- "
                    "calibration only, not a Packomania record until submitted.")
@@ -524,8 +523,7 @@ def run(n, budget, seed, out, resume=False, cap=None):
         print("Previous run's suggestions for this loop:")
         for s in prev_suggestions:
             print(f"  - {s}")
-    table = records.load()
-    record = table.get(n)
+    record = records.load().get(n)
 
     # Resume: pick up the best-so-far and the seed-stream offset from the
     # checkpoint written before the reboot. The original wall-clock start is
@@ -671,6 +669,8 @@ def run(n, budget, seed, out, resume=False, cap=None):
         print(f"elite archive: new all-time best for n={n} saved "
               f"(sum {best[0]:.12f})")
 
+    # The snapshot may expire or change during a long search.
+    record = records.current().get(str(n))
     payload = {
         "n": n,
         "circles": best[1],
@@ -731,7 +731,7 @@ def _failure_summary(n, budget, seed, t_start, out, error):
         },
         "best": {"metric": "sum_of_radii", "value": None,
                  "higher_is_better": True},
-        "best_known": {"value": records.load().get(n),
+        "best_known": {"value": records.current().get(str(n)),
                        "source": "repo records.json"},
         "win_margin": WIN_MARGIN,
         "verifications": {"exact": False, "independent": False,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Circle alerts and drafts require a complete, increasing Packomania table checked within seven days. Nightly search retries invalid snapshots and retires the January 1 false alert at n=112.
+
 - The morning brief separates the morning and run dates, flags stale and incomplete work, counts cumulative evidence once across retries, and puts review reasons and progress above searchable history. It adds calendar-window totals and read-only source links. Package inspection from the brief no longer rewrites receipts or caches hospital reference files.
 
 - Claim Notary registry: 45 public receipts (`receipts/README.md`). Our own paper checked first: all 10 rows of Table 2 hold. 23 outside claims: 9 do not hold (8 Hyra records cross the square's edge by up to 7.7e-10 and overlap; Abiyev N=104 misses by 2.1e-12 in squared distance), 9 cannot be decided because no coordinates were published. Nightly re-check workflow, corrections log, issue form for receipt requests, centred JSON and unpublished-artifact cards.

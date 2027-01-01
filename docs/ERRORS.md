@@ -1,5 +1,13 @@
 # Errors and lessons
 
+## January 1 circle alert
+
+The n=112 score 5.548767199690 exceeded an old 5.288294082059 reference but fell below
+5.579854618222 in the December 30 snapshot. Check the scheduled checkout and loaded file
+before attributing a local alert to master. A recent timestamp alone also hid 129 decreases
+across the full table. Reject the whole snapshot, keep the previous bytes on failed refresh,
+and recheck the baseline before converting any stored recommendation into a draft.
+
 ## Morning brief retries
 
 A failed attempt and its completed retry both read the same cumulative evidence file. Two candidate rows appeared as four, even though the slot count already used the latest attempt. The report now assigns that file once, keeps the old stages in the drill-down and distinguishes a stale heartbeat from an interruption. The frozen 119-night fixture in `tests/test_daily_brief.py` checks both counting paths and compares source bytes and modification times before and after reading.

@@ -49,7 +49,16 @@ def assemble(root, source, sample=False, *, read_only=False):
         ):
             return None
         plugin = load_problem(name)
-        rec = plugin.records_load()
+        if name == "circle_packing":
+            from morning_brief import publishable_now
+
+            if not publishable_now(root, source, e):
+                return None
+            rec = plugin.records.current(root / "problems/circle_packing/records.json")
+            if not rec:
+                return None
+        else:
+            rec = plugin.records_load()
         solver = _inside(root, e["candidate_path"]).read_bytes()
         if digest(solver) != e["candidate_hash"]:
             raise ValueError("solver changed")

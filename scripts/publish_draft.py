@@ -153,6 +153,21 @@ def generate(run_dir: str, report: dict, result_file: str | None = None) -> dict
     Returns {"ok": True, "drafts": [...]}. Never raises; never sends anything.
     """
     try:
+        if report.get("problem") == "circle_packing":
+            from problems.circle_packing import problem as circles
+
+            rb = report.get("record_break", {})
+            ver = report.get("verifications", {})
+            check = circles.publication_check(
+                result_file or report.get("result_file"), report.get("target"), value=rb.get("value")
+            )
+            if not (
+                check["ok"] and check["record"] == rb.get("best_known")
+                and rb.get("broke") is True and rb.get("value") is not None
+                and report.get("publish", {}).get("recommended") is True
+                and ver.get("exact") is True and ver.get("breaker") == "survived"
+            ):
+                return {"ok": False, "error": "Circle recommendation no longer valid", "drafts": []}
         pub_dir = os.path.join(run_dir, "publish")
         os.makedirs(pub_dir, exist_ok=True)
         result = _load_result(result_file or report.get("result_file"))

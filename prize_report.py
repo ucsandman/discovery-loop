@@ -152,6 +152,8 @@ def _registry(root: Path, notices: list[str]) -> dict:
 
 def _evidence_summary(root: Path, problem: str) -> dict:
     """Confirmation/review flags for one plugin, read from every recorded run."""
+    from morning_brief import publishable_now
+
     summary = {
         "problem": problem,
         "runs": 0,
@@ -169,7 +171,7 @@ def _evidence_summary(root: Path, problem: str) -> dict:
         summary["runs"] += 1
         if data.get("confirmed") is True:
             summary["confirmed"] += 1
-        if data.get("publishable") is True:
+        if publishable_now(Path(root), path, data):
             summary["publishable"] += 1
         confirmation = data.get("confirmation")
         if isinstance(confirmation, dict) and confirmation:
