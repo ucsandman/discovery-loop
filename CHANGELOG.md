@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Claim Notary: first correction to one of our own receipts. The ShinkaEvolve N=26 note said the copy in the ThetaEvolve repository is not the packing the paper describes. That was too strong; it may well be the same arrangement with slightly smaller circles. The verdict, cannot be decided, is unchanged.
+
 - Circle alerts and drafts require a complete, increasing Packomania table checked within seven days. Nightly search retries invalid snapshots and retires the January 1 false alert at n=112.
 
 - The morning brief separates the morning and run dates, flags stale and incomplete work, counts cumulative evidence once across retries, and puts review reasons and progress above searchable history. It adds calendar-window totals and read-only source links. Package inspection from the brief no longer rewrites receipts or caches hospital reference files.

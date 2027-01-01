@@ -5,7 +5,7 @@ by two verifiers that share no code, binds the exact file it checked by hash, an
 with `python notary.py verify-receipt`. Every receipt is re-derived from its claim card on every push and
 every night. How it works: [docs/NOTARY.md](../docs/NOTARY.md).
 
-**Claims checked: 45.** Holds: 27. Does not hold: 9. Cannot be decided from what was given: 9. Outside what we can check: 0. Corrections to our own receipts: 0 ([log](CORRECTIONS.md)).
+**Claims checked: 45.** Holds: 27. Does not hold: 9. Cannot be decided from what was given: 9. Outside what we can check: 0. Corrections to our own receipts: 1 ([log](CORRECTIONS.md)).
 
 | Claim | Claimed by | Verdict | Recomputed sum | Issued |
 | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ every night. How it works: [docs/NOTARY.md](../docs/NOTARY.md).
 | [packomania-csqv27](packomania-csqv27.md) | Packomania csqv list (fetched 2026-11-26) | Holds | 2.685978684198 | 2026-11-26 |
 | [pokutta-n32](pokutta-n32.md) | Pokutta et al. (Xpress and SCIP global solvers, arXiv:2601.05943) | Cannot be decided from what was given | none | 2026-11-26 |
 | [abiyev-n104](abiyev-n104.md) | Rasim Abiyev (SLSQP and basin hopping, code written by Claude) | Does not hold | 5.31259698042292 | 2026-11-26 |
-| [shinkaevolve-n26](shinkaevolve-n26.md) | Sakana AI, ShinkaEvolve (arXiv:2509.19349) | Cannot be decided from what was given | none | 2026-11-26 |
+| [shinkaevolve-n26](shinkaevolve-n26.md) | Sakana AI, ShinkaEvolve (arXiv:2509.19349) | Cannot be decided from what was given | none | 2027-01-01 |
 | [hyra-n26](hyra-n26.md) | Tencent Hunyuan, Hyra (AI4Science packing_records) | Does not hold | 2.63598309510684482 | 2026-11-26 |
 | [hyra-n33](hyra-n33.md) | Tencent Hunyuan, Hyra (AI4Science packing_records) | Does not hold | 2.987285019824947726 | 2026-11-26 |
 | [hyra-n34](hyra-n34.md) | Tencent Hunyuan, Hyra (AI4Science packing_records) | Holds | 3.02979923868784447 | 2026-11-26 |
