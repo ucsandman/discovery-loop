@@ -214,6 +214,7 @@ def test_saved_recommendation_cannot_bypass_gate(packing, tmp_path):
         "2 -1",
         "2 0.000000000000",
         "garbage",
+        "# malformed row",
         "2 0.41",
         "2 0.410000000000 x",
     ],
@@ -236,7 +237,9 @@ def test_refresh_installs_sorted_table_and_metadata(packing, monkeypatch):
     path = Path(records.PATH)
     path.write_text("{}")
     monkeypatch.setattr(
-        records.urllib.request, "urlopen", lambda *a, **kw: BytesIO(b"2 0.500000000000\n1 0.390000000000\n")
+        records.urllib.request,
+        "urlopen",
+        lambda *a, **kw: BytesIO(b"#\r\n# radii for csqv\r\n#\r\n2\t0.500000000000\r\n1\t0.390000000000\r\n"),
     )
     assert records.load() == {1: 0.39, 2: 0.5}
     assert records.current() == {"1": 0.39, "2": 0.5}

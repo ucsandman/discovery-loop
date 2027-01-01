@@ -62,7 +62,10 @@ def _validate(table):
 
 
 def _parse(text):
-    for line in text.splitlines():
+    lines = text.splitlines()
+    if lines[:3] == ["#", "# radii for csqv", "#"]:
+        lines = lines[3:]
+    for line in lines:
         if not line.strip():
             continue
         key, value = line.split()
