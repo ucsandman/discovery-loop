@@ -63,7 +63,7 @@ The pass/fail bars were [committed before the first check](docs/notary-prereg.md
 
 ## Morning review
 
-Open **dashboard.cmd** on Windows, or visit **http://localhost:8766** when the dashboard is running. **http://localhost:8766/morning** is the morning brief: what ran last night, every idea tried with its median gain, the analyst verdict, whether anything is publishable, the full run history, and an *awaiting publication* list built from that history. `scripts/install-morning-task.ps1 -Apply` registers `discovery-loop-morning`, which opens that page in the default browser every day at 07:00.
+Open **dashboard.cmd** on Windows, or visit **http://localhost:8766** when the dashboard is running. **http://localhost:8766/morning** is the morning brief: a dated run summary, evidence gaps, one priority, research progress, items needing review and 7/30-day activity. Expand Run history to search every recorded night and inspect attempts, candidate gains, uncertainty and sources. `scripts/install-morning-task.ps1 -Apply` registers `discovery-loop-morning`, which opens that page in the default browser every day at 07:00.
 
 The dashboard shows completed work, incomplete stages, legacy observations, paired evidence, honest coverage of the 14-night model comparison, and a validated local snapshot of the [ARC-AGI-N](https://github.com/yorkeccak/arc-agi-n) problem atlas. Matrix-multiplication evidence also shows the three solver-program islands, their occupancy, and each candidate's mutation or crossover ancestry. Other plugins are labeled as having islands disabled. You can search the atlas, distinguish executable benchmark missions from questions that still need a plugin and verifier, enable or disable a mission, choose which admitted mission runs first next night, inspect evidence, and queue approval for an exact release. Continue clears a pause request; it does not start a new run. Approval is local and does not send messages or push results.
 
@@ -399,7 +399,7 @@ A new benchmark needs independent input in data/intake/ID.json with metadata (be
 
 ## Recipient packages
 
-Use python publish.py --sample-package then python publish.py --check-package SAMPLE to exercise the artificial example in runs/deliveries/SAMPLE. Real package directories use evidence hash prefixes. An approved result appears under Ready for you to send on /morning after all hashes and solutions recheck. SUMMARY.md contains the check command, limits and credits. DRAFT.txt is local only. IHTP uses the raw sol_*.json files together. Check the current public table before sending. No mail is sent.
+Use python publish.py --sample-package then python publish.py --check-package SAMPLE to exercise the artificial example in runs/deliveries/SAMPLE. Real package directories use evidence hash prefixes. A package that passes the existing verification checks appears under Needs attention on /morning for review. The page grants no authority to send or release it. SUMMARY.md contains the check command, limits and credits. DRAFT.txt is local only. IHTP uses the raw sol_*.json files together. Check the current public table before sending. No mail is sent.
 
 ### Published-start hospital search
 

@@ -1,5 +1,9 @@
 # Errors and lessons
 
+## Morning brief retries
+
+A failed attempt and its completed retry both read the same cumulative evidence file. Two candidate rows appeared as four, even though the slot count already used the latest attempt. The report now assigns that file once, keeps the old stages in the drill-down and distinguishes a stale heartbeat from an interruption. The frozen 119-night fixture in `tests/test_daily_brief.py` checks both counting paths and compares source bytes and modification times before and after reading.
+
 ## 2026-09-20: The development gate was deciding inside its own noise
 
 For 40 runs the loop judged every candidate on one seed per target and accepted a median gain of 0.01%. The

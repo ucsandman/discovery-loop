@@ -20,10 +20,10 @@ import re
 import secrets
 import tempfile
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
-from morning_brief import build_brief, publishable_now
+from morning_brief import daily_report, publishable_now
 from night_lifecycle import night_display
 from research_state import FileLock, atomic_json, read_json
 
@@ -43,6 +43,7 @@ STATIC_FILES = {
     "/morning": ("morning.html", "text/html; charset=utf-8"),
     "/morning.html": ("morning.html", "text/html; charset=utf-8"),
     "/morning.js": ("morning.js", "text/javascript; charset=utf-8"),
+    "/morning.css": ("morning.css", "text/css; charset=utf-8"),
     "/prize": ("prize.html", "text/html; charset=utf-8"),
     "/prize.html": ("prize.html", "text/html; charset=utf-8"),
     "/prize.js": ("prize.js", "text/javascript; charset=utf-8"),
@@ -393,20 +394,22 @@ class DashboardApp:
             items.append(_sanitize(normalized, self.root))
         return {"generated_at": _utc_now(), "evidence": items}
 
-    def morning(self) -> dict[str, Any]:
-        from value_ledger import ledger
-        from problem_intake import review_queue
-        from delivery import ready
+    def morning(self, *, now=None) -> dict[str, Any]:
+        return _sanitize(daily_report(self.root, now=now), self.root)
 
-        withheld = []
-        return {
-            "generated_at": _utc_now(),
-            "value": ledger(self.root),
-            "intake": review_queue(self.root),
-            "deliveries": ready(self.root, withheld),
-            "withheld_deliveries": withheld,
-            **_sanitize(build_brief(self.root), self.root),
-        }
+    def morning_source(self, source: str) -> dict[str, Any]:
+        """Only JSON evidence, never arbitrary workspace files, draft code or private replies."""
+        path = _relative_path(source)
+        if not re.fullmatch(
+            r"runs/research/[\w.-]+/(?:night|[\w-]+/(?:mission|retro|evidence))\.json"
+            r"|runs/quarantine/[\w.-]+/[\w.-]+/gate\.json"
+            r"|runs/(?:deliveries|ihtc-b/packages)/[\w.-]+/manifest\.json"
+            r"|best(?:-[\w-]+)?/scores\.json|runs/control\.json",
+            path,
+        ):
+            raise ApiError(HTTPStatus.BAD_REQUEST, "invalid_source", "Unknown briefing source.")
+        data = _stable_bytes(_path_without_symlinks(self.root, path), maximum=None)
+        return _strict_object(data)
 
     def arc_catalogue(self) -> dict[str, Any]:
         from arc_catalogue import catalogue_view
@@ -828,7 +831,9 @@ def _handler(app: DashboardApp):
                 elif path == "/api/evidence":
                     self._json(HTTPStatus.OK, app.evidence())
                 elif path == "/api/morning":
-                    self._json(HTTPStatus.OK, app.morning())
+                    query = parse_qs(urlsplit(self.path).query, keep_blank_values=True)
+                    source = query.get("source")
+                    self._json(HTTPStatus.OK, app.morning_source(source[0]) if source else app.morning())
                 elif path == "/api/arc/catalogue":
                     self._json(HTTPStatus.OK, app.arc_catalogue())
                 elif path in {"/api/prizes", "/api/prize"}:
