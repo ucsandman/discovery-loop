@@ -299,26 +299,62 @@ chrono::steady_clock::time_point T0;
 double elapsed() { return chrono::duration<double>(chrono::steady_clock::now() - T0).count(); }
 
 void writeSol(const string& fn) {
-  json j; j["patients"] = json::array();
-  for (int p = 0; p < I.P; p++) {
-    json o; o["id"] = I.pid[p];
-    if (gbest.adm.empty() || gbest.adm[p] < 0) o["admission_day"] = "none";
-    else { o["admission_day"] = gbest.adm[p]; o["room"] = I.roomId[gbest.room[p]]; o["operating_theater"] = I.otId[gbest.ot[p]]; }
-    j["patients"].push_back(o);
-  }
-  j["nurses"] = json::array();
-  for (int n = 0; n < I.N; n++) {
-    json o; o["id"] = I.nurseId[n]; o["assignments"] = json::array();
-    for (int s = 0; s < I.S; s++) if (I.maxload[n * I.S + s] >= 0) {
-      json a; a["day"] = s / I.SH; a["shift"] = I.shiftNames[s % I.SH]; a["rooms"] = json::array();
-      if (!gbest.nurse.empty()) for (int r = 0; r < I.R; r++) if (gbest.nurse[r * I.S + s] == n) a["rooms"].push_back(I.roomId[r]);
-      o["assignments"].push_back(a);
+  struct Serialization {
+    vector<string> patient, room, theater, nurse, assignment;
+    vector<vector<int>> working, rooms;
+    string buffer;
+    Serialization() : working(I.N), rooms(I.N * I.S) {
+      for (const auto& id : I.pid) patient.push_back("{\"id\":" + json(id).dump() + ",\"admission_day\":");
+      for (const auto& id : I.roomId) room.push_back(json(id).dump());
+      for (const auto& id : I.otId) theater.push_back(json(id).dump());
+      for (const auto& id : I.nurseId) nurse.push_back("{\"id\":" + json(id).dump() + ",\"assignments\":[");
+      for (int s = 0; s < I.S; ++s)
+        assignment.push_back("{\"day\":" + to_string(s / I.SH) + ",\"shift\":" + json(I.shiftNames[s % I.SH]).dump() + ",\"rooms\":[");
+      for (int n = 0; n < I.N; ++n) for (int s = 0; s < I.S; ++s)
+        if (I.maxload[n * I.S + s] >= 0) working[n].push_back(s);
+      buffer.reserve(4096 + I.P * 100 + I.R * I.S * 16 + I.N * I.S * 40);
     }
-    j["nurses"].push_back(o);
+  };
+  static Serialization cache;
+  for (auto& rooms : cache.rooms) rooms.clear();
+  for (int r = 0; r < I.R; ++r) for (int s = 0; s < I.S; ++s) {
+    int n = gbest.nurse[r * I.S + s];
+    if (n >= 0) cache.rooms[n * I.S + s].push_back(r);
   }
+  string& buffer = cache.buffer;
+  buffer.clear(); buffer += "{\"patients\":[";
+  for (int p = 0; p < I.P; p++) {
+    if (p) buffer += ',';
+    buffer += cache.patient[p];
+    if (gbest.adm[p] < 0) buffer += "\"none\"";
+    else {
+      buffer += to_string(gbest.adm[p]); buffer += ",\"room\":";
+      buffer += cache.room[gbest.room[p]]; buffer += ",\"operating_theater\":";
+      buffer += cache.theater[gbest.ot[p]];
+    }
+    buffer += '}';
+  }
+  buffer += "],\"nurses\":[";
+  for (int n = 0; n < I.N; n++) {
+    if (n) buffer += ',';
+    buffer += cache.nurse[n];
+    bool first = true;
+    for (int s : cache.working[n]) {
+      if (!first) buffer += ',';
+      first = false; buffer += cache.assignment[s];
+      const auto& rooms = cache.rooms[n * I.S + s];
+      for (size_t k = 0; k < rooms.size(); ++k) {
+        if (k) buffer += ',';
+        buffer += cache.room[rooms[k]];
+      }
+      buffer += "]}";
+    }
+    buffer += "]}";
+  }
+  buffer += "]}\n";
   string temporary = fn + ".tmp";
   { ofstream os(temporary); if (!os) throw runtime_error("cannot open solution temporary file");
-    os << j.dump(1) << '\n'; os.flush();
+    os.write(buffer.data(), static_cast<streamsize>(buffer.size())); os.flush();
     if (!os) throw runtime_error("cannot write solution temporary file"); }
   if (std::rename(temporary.c_str(), fn.c_str()) != 0)
     throw runtime_error("cannot atomically publish solution");
@@ -333,8 +369,8 @@ void saveState(const State& st) {
   }
 }
 
-void worker(int tid, uint64_t seed, double tlim) {
-  State st; st.init(seed * 7919 + tid * 104729 + 1);
+void worker(uint64_t seed, double tlim) {
+  State st; st.init(seed * 7919 + 1);
   if (startPath != "-") loadPublished(st, startPath);
   audit(st);
   saveState(st);
@@ -348,27 +384,21 @@ void worker(int tid, uint64_t seed, double tlim) {
   // An empty compatible-room set means the patient cannot be admitted (H2).
   double Tstart = initialTemperature, Tend = 0.5;
   double start = elapsed(), dur = tlim - start;
-  long long localBest = LLONG_MAX;
   vector<pair<int,int>> undoN; // (key, old nurse)
   long long it = 0; double temp = Tstart;
-  bool filterMode = false, useFilter = true;
-  long long statE[7] = {0}, statI[7] = {0}, statZ[7] = {0};
-  auto envi = [](const char*, int dflt) { return dflt; };
-  int rrRate = envi("RR", 300);
-  int cum[6]; { int w[6] = {envi("W0", 15), envi("W1", 2), envi("W2", 5), envi("W3", 28), envi("W4", 10), envi("W5", 40)}; int c = 0; for (int k = 0; k < 6; k++) { c += w[k]; cum[k] = c; } }
+  bool filterMode = false;
+  const int rrRate = 300;
+  const int cum[6] = {15, 17, 22, 50, 60, 100};
   int MVR = cum[5];
   vector<double> syncPts = {0.2, 0.35, 0.5, 0.6, 0.7, 0.8, 0.87, 0.93, 0.97}; int syncIdx = 0;
 
   int nSync = syncPts.size();
   dur = max(0.001, (nSync ? tlim * syncPts[0] : tlim) - start);
 
-  auto saveBest = [&]() {
-    if (st.hard == 0 && st.soft < localBest) localBest = st.soft;
-    saveState(st);
-  };
   struct PS { int p, d, r, t; };
   vector<PS> undoP;
     auto movePat = [&](int p, int d, int r, int t) {
+      if (st.adm[p] == d && (d < 0 || (st.room[p] == r && st.ot[p] == t))) return;
       undoP.push_back({p, st.adm[p], st.room[p], st.ot[p]});
       if (st.adm[p] >= 0) st.remove(p);
       if (d >= 0) st.insert(p, d, r, t);
@@ -504,7 +534,7 @@ void worker(int tid, uint64_t seed, double tlim) {
   // Ruin & recreate: remove a few related patients, then greedily best-insert them plus some unscheduled ones.
   vector<int> rrRem, rrIns;
   vector<char> rrMark(P, 0);
-  int RRK = envi("RRK", 5);
+  const int RRK = 5;
   auto bestInsert = [&](int q, int dlo, int dhi) {
     long long base = st.obj();
     long long bestc = LLONG_MAX; int bd = -1, br = -1, bt = -1;
@@ -568,7 +598,6 @@ void worker(int tid, uint64_t seed, double tlim) {
         if (gbest.cost < LLONG_MAX && st.obj() > gbest.cost) {
           st.loadFrom(gbest.adm, gbest.room, gbest.ot, gbest.nurse);
           audit(st);
-          localBest = st.soft;
         }
         // Reheat on each scheduled return to the best state.
         start = el;
@@ -577,14 +606,13 @@ void worker(int tid, uint64_t seed, double tlim) {
 
       }
       temp = Tstart * pow(Tend / Tstart, max(0.0, min(1.0, (el - start) / max(0.001, dur))));
-      filterMode = useFilter && temp < 100.0;
+      filterMode = temp < 100.0;
     }
     it++;
     long long before = st.obj();
     undoP.clear(); undoN.clear();
     int mv = rnd(MVR);
     if (rrRate > 0 && filterMode && st.hard == 0 && (int)(rng() % 100000) < rrRate) {
-      mv = MVR;
       if (!ruinRecreate()) continue;
       goto evaluate;
     }
@@ -766,10 +794,8 @@ void worker(int tid, uint64_t seed, double tlim) {
     if (requiredAudit) { recount(st); auditedMoves++; }
     long long after = st.obj();
     long long delta = after - before;
-    int cls = mv == MVR ? 6 : mv < cum[0] ? 0 : mv < cum[1] ? 1 : mv < cum[2] ? 2 : mv < cum[3] ? 3 : mv < cum[4] ? 4 : 5;
-    statE[cls]++; if (delta < 0) statI[cls]++; else if (delta == 0) statZ[cls]++;
     if (delta <= 0 || rf() < exp(-delta / temp)) {
-      if (delta < 0 || st.hard == 0) saveBest();
+      if (delta < 0 || st.hard == 0) saveState(st);
     } else {
       undoAll();
     }
@@ -852,7 +878,7 @@ int main(int argc, char** argv) {
     double margin = min(tl * 0.1, max(0.25, tl * 0.01));
     double searchEnd = max(0.0, tl - margin);
     double annealEnd = searchEnd * 0.9;
-    worker(0, seed, annealEnd);
+    worker(seed, annealEnd);
     finalDescent(searchEnd, seed);
     if (gbest.adm.empty()) throw runtime_error("no feasible solution found");
     State end; end.init(seed); end.loadFrom(gbest.adm, gbest.room, gbest.ot, gbest.nurse); recount(end);
