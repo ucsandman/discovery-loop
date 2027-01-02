@@ -3,3 +3,4 @@ numpy==2.4.6
 scipy==1.17.0
 highspy==1.15.1
 PYPOWER==5.1.21
+tzdata==2026.6; sys_platform == "win32"
