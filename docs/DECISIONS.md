@@ -187,3 +187,17 @@ All four scratch runs used seed 701, a 600-second budget and one core per worker
 SDU counts SA and ILS hard deltas excluding perturbation internals; g10-v11 counts seven search classes excluding descent. Both SDU search clocks reported 600.002 seconds. Independent official and Python checks agreed on all four costs with zero violations. These are exploratory scratch results, not Test A or evidence that warm starts win.
 
 The study's separate published four-thread m26 results were 69472 for g08-v08 and 69798 for g10-v11; see the [Lajçi paper](https://www.researchsquare.com/article/rs-11911383/v1). Also reviewed [UGent assignment and graph neighborhoods](https://biblio.ugent.be/publication/01KKYN6158F1B9GCKZTNJ3PM4W) and [exact nurse optimization](https://arxiv.org/html/2610.00044), which closes 9 of 60 instances, none above 105 patients.
+
+## 2027-01-01 | Strong search Step 2 development
+
+Three candidate image cycles each ran 180-second warm-start audits at seed 701, temperature 5, with full move auditing. Counts below are i01 / i26 / m26, respectively. Their 60-second empty i26 probes used seed 701 and temperature 200; rates are evaluated moves per search second, not wall-clock throughput.
+
+| Image SHA-256 prefix | Audited moves i01 / i26 / m26 | Empty i26 cost | Empty i26 moves/s |
+|---|---|---:|---:|
+| f86bfe524a23 | 20614152 / 1176034 / 932337 | 71095 | 803204 |
+| b14f1a1b6ebc | 9008203 / 557816 / 431251 | 65986 | 715271 |
+| f0effb7a9703 | 9457421 / 582851 / 452498 | 65660 | 883015 |
+
+The final image was `sha256:f0effb7a9703413dd76aa9f3bff66e5c55031c7c770ffd7640aed86ebe5bb921`. Separately, Python and official validation agreed on the final image's three audit endpoints and throughput endpoint, with zero violations. These development probes do not establish a scored improvement.
+
+A 20-second `-pg` gprof profile of empty i26 attributed 22.58% to remove, 12.43% to insert, 5.76% to JSON destruction, 4.11% to escaping and 3.31% to dump. It counted 5202218 moves; instrumentation overhead makes that count incomparable and no score was collected. The initial profile launch failed before the solver because of tmpfs output ownership. The subsequent optimization cached serialization.

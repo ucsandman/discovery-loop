@@ -1,5 +1,9 @@
 # Errors and lessons
 
+## 2027-01-01 | Development sandbox boundary
+
+One standalone unit harness ran imported parsing and `State` helpers under WSL outside Docker on public inputs. It performed no search and is excluded from evidence. Run all future native unit tests in the same sandbox as the solver.
+
 ## 2027-01-01 | Windows archive line endings
 
 The SDU patch failed to apply because Windows Git archive produced native CRLF even with autocrlf disabled. Set `core.eol=lf` as well as `core.autocrlf=false`, and normalize the patch diff to LF before applying it. A clean build verified the correction. Check archive and patch bytes together when reproducing cross-platform patch failures.

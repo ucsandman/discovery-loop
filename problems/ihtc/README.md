@@ -72,3 +72,13 @@ The builder selects its pinned Git objects and builds `discovery-ihtc:strong` wi
 The local SDU patch uses one seeded search instead of four parallel searches, sets the duration, uses a steady clock with inner-loop deadline checks, and adds move counters. SDU counts SA and ILS hard-delta evaluations excluding perturbation internals; Lajçi counts evaluations in seven search classes excluding descent. The receipt divides each count by elapsed time. These counters have different scopes and are not directly comparable.
 
 Credit Ahmad Mahir Othman and Marco Chiarandini for [SDU-IMADA](https://github.com/Arthod/ihtc2024-imada-submission), Apache-2.0; cite their [paper](https://doi.org/10.1016/j.ordal.2026.200513). Credit Uran Lajçi and Kadri Sylejmani for [the study and solver](https://github.com/uran-lajci/ihtp-llm-study), MIT. Its `json.hpp` is Niels Lohmann's JSON library, separately MIT licensed. The image carries the respective licenses and SDU citation metadata.
+
+## Strong search development
+
+With the same prerequisites and local sources, build the candidate and run development audits or tuning only within 06:00–20:30 Eastern:
+
+    python problems/ihtc_b/strong/build.py --candidate
+    python scripts/ihtc_strong.py --audit
+    python scripts/ihtc_strong.py --tune
+
+The audit and tuning outputs remain in ignored `runs/ihtc-b/strong-development/`. The separate `scripts/ihtc_compare.py --test A` and `--test B` select the preregistered comparisons; follow the frozen plan and its gates before running them. These are research tools, not clinical software.
