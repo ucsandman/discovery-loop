@@ -1,2 +1,4 @@
 # Approved research bundles must retain their exact hashed bytes on every OS.
 releases/** -text
+# Unified diff context and removed lines retain the exact upstream whitespace.
+problems/ihtc_b/strong/sdu-single-core.patch text eol=lf whitespace=-blank-at-eol
