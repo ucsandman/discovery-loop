@@ -47,3 +47,15 @@ The candidate passed the predeclared retention rule. For the daytime pass, use s
 
 
 Completed all 18 pairs, all 60 scouts and 29 follow-ups. Both validators agreed at all 89 daytime endpoints. Age alone did not establish a reliable targeting rule. Keep the all-instance scout and prioritize measured gains. Local evidence is in runs/ihtc-b/paired-steady.csv, steady-moves.json, steady-60.csv and screen/steady-* under that same directory. Zero search allowance used. Six deliberately overdue workers were gone before the deadline. The morning page identifies one verified package and gives reasons for withholding older ones. Use python -m problems.ihtc_b.certificate --package daily before sending. Value mode stays off. The operator controls submissions and acceptance records.
+
+## Strong search preregistration | 2027-01-01
+
+Commit this plan before any scored comparison. Work in the sandbox only, from 06:00 to 20:30 Eastern, with at most six one-core workers.
+
+1. Exploratory scratch: run SDU and the best general Lajci solver for 600 seconds per solver on i26 and m26, seed 701, without tuning. Use an independent checker and record the move rate. This is exploratory, not scored evidence.
+2. Tune only on i12, i22, m13 and m22. Include an ablation of a small CP-SAT finishing share; retain it only if the tuning evidence shows improvement. Freeze the candidate before Test A.
+3. Test A: compare old LNS and new search from the same frozen start per instance on i23, i26, i27, m26, i19, i29, m21 and m28. Each arm gets 600 seconds on one core for seeds 701, 702 and 703: 48 runs total. Use older source files with these filename prefixes and costs: i23 e7d4a79f9e43, 36479; i26 c0ba0c7bb87d, 60423; i27 24bdfd9df979, 47000; m26 345ff6a3312e, 67461. For the other four, freeze the current public start and record its cost, hash and author before scoring.
+4. Test A passes only if the new search has a strictly lower median cost on at least six of eight instances, a higher median on none, and total gains across runs are both at least ten times the old search's total gains and at least 100 points. Both validators must agree on cost and report zero violations for every final solution. Report every run, including failures, with no exclusions.
+5. Test B: from the same four older starts, run 60 minutes per instance for seeds 701 and 702. Report each fraction of the starting gap closed against the fixed January 1, 2027 leaders: i23 36457, i26 60208, i27 46865 and m26 67125. There is no Test B gate. Never use newer schedules for the solver or tuning.
+
+If Test A fails, one optional revision may tune only on the four tuning instances, followed by one repeat of Test A using seeds 711, 712 and 713 with the same gate. Stop after a second failure. A Test A pass is required for integration; the integrated search remains off by default.
