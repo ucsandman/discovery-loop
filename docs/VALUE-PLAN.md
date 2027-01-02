@@ -59,3 +59,9 @@ Commit this plan before any scored comparison. Work in the sandbox only, from 06
 5. Test B: from the same four older starts, run 60 minutes per instance for seeds 701 and 702. Report each fraction of the starting gap closed against the fixed January 1, 2027 leaders: i23 36457, i26 60208, i27 46865 and m26 67125. There is no Test B gate. Never use newer schedules for the solver or tuning.
 
 If Test A fails, one optional revision may tune only on the four tuning instances, followed by one repeat of Test A using seeds 711, 712 and 713 with the same gate. Stop after a second failure. A Test A pass is required for integration; the integrated search remains off by default.
+
+### Development comparison fixed before tuning
+
+Use seed 701 and 120 solver seconds on each of i12, i22, m13 and m22. Compare the empty start at temperature 200, the published start at 5 and the same published start at 5 with 108 seconds of compiled search and 12 seconds of the existing CP-SAT repair. All use one core and cool to 0.5. Record all 12 outcomes. This tests two starting strategies together with their temperatures. It cannot separate the effects of temperature and starting state.
+
+Keep the CP-SAT finish only if all four finished schedules validate, it yields a lower total cost than the full-time warm search, and no individual cost is higher. Otherwise omit it from the scored candidate. Use the independent Python and official checks for the comparison. Do not tune from correctness audits, profiling or throughput probes. Test A always uses the specified frozen starts, regardless of this pilot.
