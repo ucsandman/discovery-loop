@@ -201,3 +201,17 @@ Three candidate image cycles each ran 180-second warm-start audits at seed 701, 
 The final image was `sha256:f0effb7a9703413dd76aa9f3bff66e5c55031c7c770ffd7640aed86ebe5bb921`. Separately, Python and official validation agreed on the final image's three audit endpoints and throughput endpoint, with zero violations. These development probes do not establish a scored improvement.
 
 A 20-second `-pg` gprof profile of empty i26 attributed 22.58% to remove, 12.43% to insert, 5.76% to JSON destruction, 4.11% to escaping and 3.31% to dump. It counted 5202218 moves; instrumentation overhead makes that count incomparable and no score was collected. The initial profile launch failed before the solver because of tmpfs output ownership. The subsequent optimization cached serialization.
+
+## 2027-01-01 | Freeze the compiled candidate without CP-SAT
+
+The [development comparison](VALUE-PLAN.md#development-comparison-fixed-before-tuning) ran all 12 trials on image `f0effb7a9703` with seed 701 and 120 seconds available per trial. The compiled search can finish early when descent reaches a local optimum. The full warm runs took about 108 seconds including launch and cleanup. The 108 + 12 runs took about 110 seconds.
+
+| Instance | Published | Empty at 200 | Warm at 5 | Warm at 5, then CP-SAT | CP-SAT repairs |
+|---|---:|---:|---:|---:|---:|
+| i12 | 12183 | 12408 | 12183 | 12183 | 967 |
+| i22 | 44542 | 49143 | 44542 | 44542 | 178 |
+| m13 | 30970 | 31666 | 30970 | 30970 | 275 |
+| m22 | 20279 | 21322 | 20279 | 20279 | 117 |
+| Total | 107974 | 114539 | 107974 | 107974 | 1537 |
+
+Python and the official validator agreed with zero violations on all 12 selected endpoints and the four raw CP-SAT outputs. Local receipts are under `runs/ihtc-b/strong-development/f6547b73b0074142a2fe991817a8dec5`. The published-start strategy preserved the four starts. Neither warm strategy improved any of them. The CP-SAT total tied, so it failed its retention rule and remains available only to reproduce the pilot. Freeze the compiled search at starting temperature 5, cooling to 0.5 with reheats, for the first Test A. Its short i26 throughput probe missed the million-move target. There is no equal-time result against LNS yet.

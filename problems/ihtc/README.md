@@ -81,4 +81,16 @@ With the same prerequisites and local sources, build the candidate and run devel
     python scripts/ihtc_strong.py --audit
     python scripts/ihtc_strong.py --tune
 
-The audit and tuning outputs remain in ignored `runs/ihtc-b/strong-development/`. The separate `scripts/ihtc_compare.py --test A` and `--test B` select the preregistered comparisons; follow the frozen plan and its gates before running them. These are research tools, not clinical software.
+Audit and tuning outputs remain in ignored `runs/ihtc-b/strong-development/`. The [pilot](../../docs/DECISIONS.md#2027-01-01--freeze-the-compiled-candidate-without-cp-sat) ruled out the CP-SAT finish. The experiment has no night setting.
+
+### Resume at Test A
+
+Use the candidate image and keep the original content-addressed files in `runs/ihtc-b/sources`. The [manifest](../../docs/ihtc-strong-starts.json) pins their hashes and authors. A current download cannot replace an older start. The runner reserves 104 minutes for Test A with six workers, including verification and cleanup.
+
+    python scripts/ihtc_compare.py --test A
+
+Inspect all 48 results and `summary.json` in the printed `runs/ihtc-b/strong-comparisons` directory. Exit 1 means incomplete evidence. Exit 2 means a complete Test A missed the gate. Only after a failed first Test A and one revision using tuning cases alone may `--revision` select the second seed set. Stop on a second failure. The runner does not track prior attempts across directories.
+
+    python scripts/ihtc_compare.py --test B
+
+Test B reserves 126 minutes with six workers and reports each seed's fraction of the January 1 gap closed. Neither command promotes, packages or sends a schedule.

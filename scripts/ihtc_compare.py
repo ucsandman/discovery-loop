@@ -160,7 +160,7 @@ def frozen_inputs(tasks):
     return starts
 
 
-def run_task(task, folder, image, end, starts, solver, finish):
+def run_task(task, folder, image, end, starts, solver):
     row = dict(task, status="failed")
     path = folder / f"{task['target']}-{task['seed']}-{task['arm']}"
     path.mkdir()
@@ -187,10 +187,9 @@ def run_task(task, folder, image, end, starts, solver, finish):
             solution = result.pop("solution")
             row["worker"] = result
         else:
-            cp_seconds = seconds // 10 if finish else 0
             result = strong.run_one(
                 target,
-                seconds - cp_seconds,
+                seconds,
                 seed,
                 5,
                 False,
@@ -198,8 +197,6 @@ def run_task(task, folder, image, end, starts, solver, finish):
                 path,
                 end,
                 frozen_group="test_a",
-                cp=finish,
-                cp_seconds=cp_seconds,
             )
             row["worker"] = result
             verify_new_result(result, starts[target])
@@ -226,7 +223,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test", required=True, choices=("A", "B"))
     parser.add_argument("--revision", action="store_true")
-    parser.add_argument("--finish", action="store_true", help="use retained 10-percent CP finishing share")
     parser.add_argument("--jobs", type=int, choices=range(1, 7), default=6)
     args = parser.parse_args()
     tasks = workload(args.test, args.revision)
@@ -252,21 +248,25 @@ def main():
         dict(
             test=args.test,
             revision=args.revision,
-            finish=args.finish,
+            finish=False,
+            temperature=5,
             jobs=jobs,
             image_id=image,
             deadline=end.isoformat(),
             tasks=tasks,
             starts=starts,
             old_solver_hash=old.sha(solver),
-            candidate_source_hash=old.sha((ROOT / "problems/ihtc_b/strong/search.cpp").read_bytes()),
+            candidate_sources={
+                name: old.sha((ROOT / "problems/ihtc_b/strong" / name).read_bytes())
+                for name in ("search.cpp", "recount.h", "warm_start.h", "Dockerfile", "build.py")
+            },
             manifest_hash=old.sha((ROOT / "docs/ihtc-strong-starts.json").read_bytes()),
             preregistration_hash=old.sha((ROOT / "docs/VALUE-PLAN.md").read_bytes()),
         ),
     )
     rows = []
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = [pool.submit(run_task, task, folder, image, end, starts, solver, args.finish) for task in tasks]
+        futures = [pool.submit(run_task, task, folder, image, end, starts, solver) for task in tasks]
         for future in as_completed(futures):
             rows.append(future.result())
             atomic_json(folder / "runs.json", rows)
