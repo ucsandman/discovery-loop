@@ -1,0 +1,317 @@
+diff --git a/src/algorithms.cpp b/src/algorithms.cpp
+index e6ba2f8..3ff1631 100644
+--- a/src/algorithms.cpp
++++ b/src/algorithms.cpp
+@@ -7,25 +7,28 @@ void sa_plus(Solution& s,
+     MoveGeneratorUnion& mg, std::mt19937& gen, int duration, 
+     std::vector<double> temperatures, std::vector<double> temperature_duration_fractions, int debug_level) {
+     
+-    auto start = std::chrono::system_clock::now();
++    auto start = std::chrono::steady_clock::now();
+ 
++    unsigned long long evaluated_moves = 0;
+     SolutionData best_sd = s.sd;
+     Evaluation best_eval = s.evaluation;
+ 
+     std::uniform_real_distribution<double> rand = std::uniform_real_distribution<double>(0, 1);
+ 
+     while (true) {
+-        double time_elapsed = std::chrono::duration<double>(std::chrono::system_clock::now() - start).count();
++        double time_elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+         if (time_elapsed >= duration) {
+             break;
+         }
+         while (true) {
++            if (std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() >= duration) break;
+             auto move = mg.next(s);
+             if (move == nullptr) {
+                 continue;
+             }
+ 
+             // Hard constraints
++            ++evaluated_moves;
+             int hard_sum_incr = move->get_incr(eval_elem_hard_constraints, s.sd, false);
+             if (hard_sum_incr < 0) {
+                 s.step(*move);
+@@ -86,6 +89,7 @@ void sa_plus(Solution& s,
+         }
+     }
+ 
++    std::cout << "sa_evaluated_moves=" << evaluated_moves << std::endl;
+     s.sd = best_sd;
+     s.evaluation = best_eval;
+ 
+@@ -99,17 +103,22 @@ void sa_plus(Solution& s,
+ 
+ 
+ 
+-void fi_plus(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGenerator& mg, std::mt19937& gen, int duration, int debug_level) {
++static unsigned long long ils_evaluated_moves = 0;
+ 
+-    auto start = std::chrono::system_clock::now();
++void fi_plus(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGenerator& mg, std::mt19937& gen, double duration, int debug_level) {
++
++    auto start = std::chrono::steady_clock::now();
+     
+-    while (std::chrono::system_clock::now() - start <= std::chrono::duration<double>(duration)) {
++    while (std::chrono::steady_clock::now() - start <= std::chrono::duration<double>(duration)) {
+         
+         bool reached_local_optimum = true;
+         auto gen = mg.random_moves(s);
+ 
+         while (gen.move_next()) {
++            if (std::chrono::steady_clock::now() - start >= std::chrono::duration<double>(duration)) break;
+             auto move = gen.current();
++            if (move == nullptr) continue;
++            ++ils_evaluated_moves;
+ 
+             // Hard constraints
+             int hard_sum_incr = move->get_incr(eval_elem_hard_constraints, s.sd, false);
+@@ -205,7 +214,8 @@ void fi_randomsubset_plus(Solution& s, EvalElemHardConstraints& eval_elem_hard_c
+ 
+ 
+ void ils2(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGeneratorUnion& mgu, PerturbatorUnion& pu, double ks, std::mt19937& gen, int duration, int debug_level, int temptol) {
+-    auto start = std::chrono::system_clock::now();
++    ils_evaluated_moves = 0;
++    auto start = std::chrono::steady_clock::now();
+ 
+     SolutionData best_sd = s.sd;
+     Evaluation best_eval = s.evaluation;
+@@ -218,8 +228,8 @@ void ils2(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, Eval
+     
+     double ks2 = 0;
+     auto dist = std::uniform_real_distribution<double>(0, 1);
+-    while (std::chrono::system_clock::now() - start <= std::chrono::duration<double>(duration)) {
+-        int duration_remaining = (std::chrono::duration<double>(duration) - std::chrono::duration<double>(std::chrono::system_clock::now() - start)).count();
++    while (std::chrono::steady_clock::now() - start <= std::chrono::duration<double>(duration)) {
++        double duration_remaining = (std::chrono::duration<double>(duration) - std::chrono::duration<double>(std::chrono::steady_clock::now() - start)).count();
+         fi_plus(s, eval_elem_hard_constraints, eval_elem_soft_constraints, mgu, gen, duration_remaining, debug_level - 3);
+ 
+         if (s.evaluation <= best_eval) {
+@@ -259,6 +269,7 @@ void ils2(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, Eval
+ #endif
+         }
+ 
++        if (std::chrono::steady_clock::now() - start >= std::chrono::duration<double>(duration)) break;
+         ks2 = dist(gen);
+         perturb_index = pu.perturb(s, ks2);
+ 
+@@ -269,6 +280,7 @@ void ils2(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, Eval
+ #endif
+     }
+ 
++    std::cout << "ils_evaluated_moves=" << ils_evaluated_moves << std::endl;
+     s.sd = best_sd;
+     s.evaluation = best_eval;
+ 
+diff --git a/src/algorithms.h b/src/algorithms.h
+index 960fb8b..f580954 100644
+--- a/src/algorithms.h
++++ b/src/algorithms.h
+@@ -5,7 +5,7 @@
+ #include "evaluation_element.h"
+ 
+ void sa_plus(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGeneratorUnion& mg, std::mt19937& gen, int duration, std::vector<double> temperatures, std::vector<double> temperature_duration_fractions, int debug_level);
+-void fi_plus(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGenerator& mg, std::mt19937& gen, int duration, int debug_level);
++void fi_plus(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGenerator& mg, std::mt19937& gen, double duration, int debug_level);
+ void fi_randomsubset_plus(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGenerator& mg, std::mt19937& gen, int duration, int subset_size, int debug_level);
+ void ils(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGenerator& mg, PerturbatorUnion& pu, double ks, std::mt19937& gen, int duration, int debug_level, int temptol);
+ void ils2(Solution& s, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, MoveGeneratorUnion& mgu, PerturbatorUnion& pu, double ks, std::mt19937& gen, int duration, int debug_level, int temptol);
+diff --git a/src/main.cpp b/src/main.cpp
+index f8a8d1c..0dfca9b 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -100,7 +100,7 @@ void run3(const Problem& p, Solution& s, std::mt19937& gen, EvalElemHardConstrai
+     ils2(s, eval_elem_hard_constraints, eval_elem_soft_constraints, mgu2, pu, 0.3, gen, RUNTIME_ALG2 + 120, debug_level, 25);
+ }
+ 
+-void run2(const Problem& p, Solution& s, std::mt19937& gen, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, int debug_level) {
++void run2(const Problem& p, Solution& s, std::mt19937& gen, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, int debug_level, int duration) {
+     // 3a43dbdf87883b899f4bf56e8d6d75fc
+     std::vector<double> _mg_weights = {0.5, 0.7, 0.7, 0.8, 0.5, 0.001, 0.1, 0.2};
+ 
+@@ -164,8 +164,9 @@ void run2(const Problem& p, Solution& s, std::mt19937& gen, EvalElemHardConstrai
+ 
+     PerturbatorUnion pu = PerturbatorUnion(p, gen, pu_weights);
+ 
+-    sa_plus(s, eval_elem_hard_constraints, eval_elem_soft_constraints, mgu1, gen, RUNTIME_ALG1, {80, 25}, {0.3, 1}, debug_level);
+-    ils2(s, eval_elem_hard_constraints, eval_elem_soft_constraints, mgu2, pu, 0.3, gen, RUNTIME_ALG2, debug_level, 25);
++    int sa_duration = std::max(1, duration * 530 / 600);
++    sa_plus(s, eval_elem_hard_constraints, eval_elem_soft_constraints, mgu1, gen, sa_duration, {80, 25}, {0.3, 1}, debug_level);
++    ils2(s, eval_elem_hard_constraints, eval_elem_soft_constraints, mgu2, pu, 0.3, gen, duration - sa_duration, debug_level, 25);
+ }
+ 
+ void run1(const Problem& p, Solution& s, std::mt19937& gen, EvalElemHardConstraints& eval_elem_hard_constraints, EvalElemSoftConstraints& eval_elem_soft_constraints, int debug_level) {
+@@ -251,7 +252,6 @@ int main(int argc, char **argv) {
+         filename = argv[1];
+     }
+ 
+-    std::random_device rd = std::random_device();
+     unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
+     if (argc >= 3) {
+         seed = std::stoi(argv[2]);
+@@ -278,102 +278,8 @@ int main(int argc, char **argv) {
+     EvalElemHardConstraints eval_elem_hard_constraints = EvalElemHardConstraints(p);
+ 
+ 
+-    // 1
+-    std::random_device rd1 = std::random_device();
+-    auto dist1 = std::uniform_int_distribution<unsigned>(0, 10000);
+-    unsigned seed1 = dist1(rd1);
+-    std::mt19937 gen1 = std::mt19937(seed1);
+-    SolutionData sd1 = SolutionData::random_initial_solution(p, gen1);
+-    Solution s1 = Solution(p, sd1);
+-    s1.eval_elems.push_back(std::make_unique<EvalElemHardConstraints>(p));
+-    s1.eval_elems.push_back(std::make_unique<EvalElemSoftConstraints>(p, 
+-        p.weights["open_operating_theater"], 
+-        p.weights["room_mixed_age"],
+-        p.weights["patient_delay"],
+-        p.weights["unscheduled_optional"],
+-        p.weights["surgeon_transfer"],
+-        p.weights["room_nurse_skill"],
+-        p.weights["continuity_of_care"],
+-        p.weights["nurse_eccessive_workload"])
+-    );
+-    EvalElemSoftConstraints eval_elem_soft_constraints1 = EvalElemSoftConstraints(p, 
+-        p.weights["open_operating_theater"], 
+-        p.weights["room_mixed_age"],
+-        p.weights["patient_delay"],
+-        p.weights["unscheduled_optional"],
+-        p.weights["surgeon_transfer"],
+-        p.weights["room_nurse_skill"],
+-        p.weights["continuity_of_care"],
+-        p.weights["nurse_eccessive_workload"]);
+-    s1.evaluation = s1.get_objective(false);
+-
+-
+-
+-
+-    // 2
+-    std::random_device rd2 = std::random_device();
+-    auto dist2 = std::uniform_int_distribution<unsigned>(0, 10000);
+-    unsigned seed2 = dist2(rd2);
+-    std::mt19937 gen2 = std::mt19937(seed2);
+-    SolutionData sd2 = SolutionData::random_initial_solution(p, gen2);
+-    Solution s2 = Solution(p, sd2);
+-    s2.eval_elems.push_back(std::make_unique<EvalElemHardConstraints>(p));
+-    s2.eval_elems.push_back(std::make_unique<EvalElemSoftConstraints>(p, 
+-        p.weights["open_operating_theater"], 
+-        p.weights["room_mixed_age"],
+-        p.weights["patient_delay"],
+-        p.weights["unscheduled_optional"],
+-        p.weights["surgeon_transfer"],
+-        p.weights["room_nurse_skill"],
+-        p.weights["continuity_of_care"],
+-        p.weights["nurse_eccessive_workload"])
+-    );
+-    EvalElemSoftConstraints eval_elem_soft_constraints2 = EvalElemSoftConstraints(p, 
+-        p.weights["open_operating_theater"], 
+-        p.weights["room_mixed_age"],
+-        p.weights["patient_delay"],
+-        p.weights["unscheduled_optional"],
+-        p.weights["surgeon_transfer"],
+-        p.weights["room_nurse_skill"],
+-        p.weights["continuity_of_care"],
+-        p.weights["nurse_eccessive_workload"]);
+-    s2.evaluation = s2.get_objective(false);
+-
+-    // 3
+-    std::random_device rd3 = std::random_device();
+-    auto dist3 = std::uniform_int_distribution<unsigned>(0, 10000);
+-    unsigned seed3 = dist3(rd3);
+-    std::mt19937 gen3 = std::mt19937(seed3);
+-    SolutionData sd3 = SolutionData::random_initial_solution(p, gen3);
+-    Solution s3 = Solution(p, sd3);
+-    s3.eval_elems.push_back(std::make_unique<EvalElemHardConstraints>(p));
+-    s3.eval_elems.push_back(std::make_unique<EvalElemSoftConstraints>(p, 
+-        p.weights["open_operating_theater"], 
+-        p.weights["room_mixed_age"],
+-        p.weights["patient_delay"],
+-        p.weights["unscheduled_optional"],
+-        p.weights["surgeon_transfer"],
+-        p.weights["room_nurse_skill"],
+-        p.weights["continuity_of_care"],
+-        p.weights["nurse_eccessive_workload"])
+-    );
+-    EvalElemSoftConstraints eval_elem_soft_constraints3 = EvalElemSoftConstraints(p, 
+-        p.weights["open_operating_theater"], 
+-        p.weights["room_mixed_age"],
+-        p.weights["patient_delay"],
+-        p.weights["unscheduled_optional"],
+-        p.weights["surgeon_transfer"],
+-        p.weights["room_nurse_skill"],
+-        p.weights["continuity_of_care"],
+-        p.weights["nurse_eccessive_workload"]);
+-    s3.evaluation = s3.get_objective(false);
+-
+-
+     // 4
+-    std::random_device rd4 = std::random_device();
+-    auto dist4 = std::uniform_int_distribution<unsigned>(0, 10000);
+-    unsigned seed4 = dist4(rd4);
+-    std::mt19937 gen4 = std::mt19937(seed4);
++    std::mt19937 gen4 = std::mt19937(seed);
+     SolutionData sd4 = SolutionData::random_initial_solution(p, gen4);
+     Solution s4 = Solution(p, sd4);
+     s4.eval_elems.push_back(std::make_unique<EvalElemHardConstraints>(p));
+@@ -399,49 +305,19 @@ int main(int argc, char **argv) {
+     s4.evaluation = s4.get_objective(false);    
+ 
+     
+-    std::vector<std::future<void>> futures;
+-    futures.push_back(std::async(std::launch::async, run1, std::ref(p), std::ref(s1), std::ref(gen1), std::ref(eval_elem_hard_constraints), std::ref(eval_elem_soft_constraints1), debug_level));
+-    futures.push_back(std::async(std::launch::async, run2, std::ref(p), std::ref(s2), std::ref(gen2), std::ref(eval_elem_hard_constraints), std::ref(eval_elem_soft_constraints2), debug_level));
+-    futures.push_back(std::async(std::launch::async, run3, std::ref(p), std::ref(s3), std::ref(gen3), std::ref(eval_elem_hard_constraints), std::ref(eval_elem_soft_constraints3), debug_level));
+-
+-    run4(p, s4, gen4, eval_elem_hard_constraints, eval_elem_soft_constraints4, debug_level);
+-
+-    for (auto& f : futures) {
+-        f.get();
++    int duration = argc >= 6 ? std::stoi(argv[5]) : 600;
++    if (duration < 2) {
++        std::cerr << "Duration must be at least 2 seconds" << std::endl;
++        return 1;
+     }
+-    
+-    s1.evaluation = s1.get_objective(false);
+-    s2.evaluation = s2.get_objective(false);
+-    s3.evaluation = s3.get_objective(false);
++    auto search_start = std::chrono::steady_clock::now();
++    run2(p, s4, gen4, eval_elem_hard_constraints, eval_elem_soft_constraints4, debug_level, duration);
++    double search_seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - search_start).count();
+     s4.evaluation = s4.get_objective(false);
+-    std::cout << "s1 evaluation: " << s1.evaluation.to_string() << std::endl;
+-    std::cout << "s2 evaluation: " << s2.evaluation.to_string() << std::endl;
+-    std::cout << "s3 evaluation: " << s3.evaluation.to_string() << std::endl;
+-    std::cout << "s4 evaluation: " << s4.evaluation.to_string() << std::endl;
+-
+-    Evaluation best_eval = s1.evaluation;
+-    SolutionData best_sd = s1.sd;
+-    int which = 1;
+-    if (s2.evaluation.values[0] <= best_eval.values[0]
+-        && s2.evaluation.values[s2.evaluation.values.size() - 1] < best_eval.values[best_eval.values.size() - 1]) {
+-        best_eval = s2.evaluation;
+-        best_sd = s2.sd;
+-        which = 2;
+-    }
+-    if (s3.evaluation.values[0] <= best_eval.values[0]
+-        && s3.evaluation.values[s3.evaluation.values.size() - 1] < best_eval.values[best_eval.values.size() - 1])
+-    {
+-        best_eval = s3.evaluation;
+-        best_sd = s3.sd;
+-        which = 3;
+-    }
+-    if (s4.evaluation.values[0] <= best_eval.values[0]
+-        && s4.evaluation.values[s4.evaluation.values.size() - 1] < best_eval.values[best_eval.values.size() - 1])
+-    {
+-        best_eval = s4.evaluation;
+-        best_sd = s4.sd;
+-        which = 4;
+-    }
++    Evaluation best_eval = s4.evaluation;
++    SolutionData best_sd = s4.sd;
++    std::cout << "search_seconds=" << search_seconds << std::endl;
++    std::cout << "evaluation=" << best_eval.to_string() << std::endl;
+ 
+     best_sd.write_to_file(filename_out);
+     std::cout << "Saved to " << filename_out << std::endl;

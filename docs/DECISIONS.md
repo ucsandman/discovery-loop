@@ -170,3 +170,48 @@ Run up to six one-CPU workers capped by the configured fraction and half the cor
 One daily package selects the best eligible unsent schedule per target. Recheck both validators, public file and table before staging. Recheck the manifest, packaged bytes, public best and local receipts on the morning page. The subject and signature share the configured credit. Keep the solution evidence and recipient correspondence local. A sent receipt is never external acceptance.
 
 The trial slot plan is unchanged. CVRP confirmation attempts a third solver even in trial mode. For two validation targets, three seeds, three workers and 180 seconds per batch including grace, the reserve rises from 12 to 18 minutes. A missing PyVRP on an old image leaves the comparison uncredited while confirmation can finish. Do not pool throughput across that change without marking it.
+
+## 2027-01-01 | Strong search Step 1
+
+Adapt MIT-licensed [Lajçi and Sylejmani g10-v11](https://github.com/uran-lajci/ihtp-llm-study), which had lower cost on both exploratory cases, includes ejection and descent, and already has `State::loadFrom`. It still needs a warm-start parser and hard-rule rechecks. The [SDU-IMADA solver](https://github.com/Arthod/ihtc2024-imada-submission) needs a new parser and reconstruction. Its evaluated-move counts were higher, but the counter scopes differ and cannot support a throughput comparison.
+
+All four scratch runs used seed 701, a 600-second budget and one core per worker, with image `sha256:b9684b1faa9a456352c01746a729ad3141e5964490ad215c898db9539a397e7c`. SDU used seeded run2 with 530 seconds SA and 70 seconds ILS; g10-v11 used `NTH=1` and has an internal early reserve. Elapsed time includes runner overhead; rates below divide the recorded count by elapsed time.
+
+| Solver | Instance | Cost | Elapsed seconds | Evaluated moves | Moves per elapsed second |
+|---|---|---:|---:|---:|---:|
+| SDU | i26 | 65258 | 602.765 | 1357834009 | 2252676 |
+| SDU | m26 | 74058 | 602.906 | 1325433299 | 2198408 |
+| g10-v11 | i26 | 62524 | 589.640 | 614295138 | 1041814 |
+| g10-v11 | m26 | 69973 | 589.656 | 575933250 | 976728 |
+
+SDU counts SA and ILS hard deltas excluding perturbation internals; g10-v11 counts seven search classes excluding descent. Both SDU search clocks reported 600.002 seconds. Independent official and Python checks agreed on all four costs with zero violations. These are exploratory scratch results, not Test A or evidence that warm starts win.
+
+The study's separate published four-thread m26 results were 69472 for g08-v08 and 69798 for g10-v11; see the [Lajçi paper](https://www.researchsquare.com/article/rs-11911383/v1). Also reviewed [UGent assignment and graph neighborhoods](https://biblio.ugent.be/publication/01KKYN6158F1B9GCKZTNJ3PM4W) and [exact nurse optimization](https://arxiv.org/html/2610.00044), which closes 9 of 60 instances, none above 105 patients.
+
+## 2027-01-01 | Strong search Step 2 development
+
+Three candidate image cycles each ran 180-second warm-start audits at seed 701, temperature 5, with full move auditing. Counts below are i01 / i26 / m26, respectively. Their 60-second empty i26 probes used seed 701 and temperature 200; rates are evaluated moves per search second, not wall-clock throughput.
+
+| Image SHA-256 prefix | Audited moves i01 / i26 / m26 | Empty i26 cost | Empty i26 moves/s |
+|---|---|---:|---:|
+| f86bfe524a23 | 20614152 / 1176034 / 932337 | 71095 | 803204 |
+| b14f1a1b6ebc | 9008203 / 557816 / 431251 | 65986 | 715271 |
+| f0effb7a9703 | 9457421 / 582851 / 452498 | 65660 | 883015 |
+
+The final image was `sha256:f0effb7a9703413dd76aa9f3bff66e5c55031c7c770ffd7640aed86ebe5bb921`. Separately, Python and official validation agreed on the final image's three audit endpoints and throughput endpoint, with zero violations. These development probes do not establish a scored improvement.
+
+A 20-second `-pg` gprof profile of empty i26 attributed 22.58% to remove, 12.43% to insert, 5.76% to JSON destruction, 4.11% to escaping and 3.31% to dump. It counted 5202218 moves; instrumentation overhead makes that count incomparable and no score was collected. The initial profile launch failed before the solver because of tmpfs output ownership. The subsequent optimization cached serialization.
+
+## 2027-01-01 | Freeze the compiled candidate without CP-SAT
+
+The [development comparison](VALUE-PLAN.md#development-comparison-fixed-before-tuning) ran all 12 trials on image `f0effb7a9703` with seed 701 and 120 seconds available per trial. The compiled search can finish early when descent reaches a local optimum. The full warm runs took about 108 seconds including launch and cleanup. The 108 + 12 runs took about 110 seconds.
+
+| Instance | Published | Empty at 200 | Warm at 5 | Warm at 5, then CP-SAT | CP-SAT repairs |
+|---|---:|---:|---:|---:|---:|
+| i12 | 12183 | 12408 | 12183 | 12183 | 967 |
+| i22 | 44542 | 49143 | 44542 | 44542 | 178 |
+| m13 | 30970 | 31666 | 30970 | 30970 | 275 |
+| m22 | 20279 | 21322 | 20279 | 20279 | 117 |
+| Total | 107974 | 114539 | 107974 | 107974 | 1537 |
+
+Python and the official validator agreed with zero violations on all 12 selected endpoints and the four raw CP-SAT outputs. Local receipts are under `runs/ihtc-b/strong-development/f6547b73b0074142a2fe991817a8dec5`. The published-start strategy preserved the four starts. Neither warm strategy improved any of them. The CP-SAT total tied, so it failed its retention rule and remains available only to reproduce the pilot. Freeze the compiled search at starting temperature 5, cooling to 0.5 with reheats, for the first Test A. Its short i26 throughput probe missed the million-move target. There is no equal-time result against LNS yet.
