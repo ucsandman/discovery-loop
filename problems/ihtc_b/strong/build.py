@@ -1,5 +1,6 @@
 """Build the strong image from pinned local upstream Git objects."""
 
+import argparse
 import shutil
 import subprocess
 import tarfile
@@ -41,6 +42,9 @@ def archive(repo, revision, paths, destination, tar_path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", action="store_true", help="also build the local strong candidate")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="ihtc-strong-") as temp:
         temp = Path(temp)
         context = temp / "context"
@@ -67,9 +71,24 @@ def main():
         )
         (lajci / "JSON-LICENSE").write_text(license_text, encoding="utf-8")
         shutil.copy2(HERE / "Dockerfile", context / "Dockerfile")
+        candidate = context / "candidate"
+        candidate.mkdir()
+        (candidate / ".keep").touch()
+        if args.candidate:
+            for name in ("search.cpp", "warm_start.h", "recount.h"):
+                shutil.copy2(HERE / name, candidate / name)
         patch = (HERE / "sdu-single-core.patch").read_bytes().replace(b"\r\n", b"\n")
         (context / "sdu-single-core.patch").write_bytes(patch)
-        run("docker", "build", "--network=none", "--tag", "discovery-ihtc:strong", str(context))
+        run(
+            "docker",
+            "build",
+            "--network=none",
+            "--build-arg",
+            f"CANDIDATE={int(args.candidate)}",
+            "--tag",
+            "discovery-ihtc:strong",
+            str(context),
+        )
 
 
 if __name__ == "__main__":
