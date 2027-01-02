@@ -170,3 +170,20 @@ Run up to six one-CPU workers capped by the configured fraction and half the cor
 One daily package selects the best eligible unsent schedule per target. Recheck both validators, public file and table before staging. Recheck the manifest, packaged bytes, public best and local receipts on the morning page. The subject and signature share the configured credit. Keep the solution evidence and recipient correspondence local. A sent receipt is never external acceptance.
 
 The trial slot plan is unchanged. CVRP confirmation attempts a third solver even in trial mode. For two validation targets, three seeds, three workers and 180 seconds per batch including grace, the reserve rises from 12 to 18 minutes. A missing PyVRP on an old image leaves the comparison uncredited while confirmation can finish. Do not pool throughput across that change without marking it.
+
+## 2027-01-01 | Strong search Step 1
+
+Adapt MIT-licensed [Lajçi and Sylejmani g10-v11](https://github.com/uran-lajci/ihtp-llm-study), which had lower cost on both exploratory cases, includes ejection and descent, and already has `State::loadFrom`. It still needs a warm-start parser and hard-rule rechecks. The [SDU-IMADA solver](https://github.com/Arthod/ihtc2024-imada-submission) needs a new parser and reconstruction. Its evaluated-move counts were higher, but the counter scopes differ and cannot support a throughput comparison.
+
+All four scratch runs used seed 701, a 600-second budget and one core per worker, with image `sha256:b9684b1faa9a456352c01746a729ad3141e5964490ad215c898db9539a397e7c`. SDU used seeded run2 with 530 seconds SA and 70 seconds ILS; g10-v11 used `NTH=1` and has an internal early reserve. Elapsed time includes runner overhead; rates below divide the recorded count by elapsed time.
+
+| Solver | Instance | Cost | Elapsed seconds | Evaluated moves | Moves per elapsed second |
+|---|---|---:|---:|---:|---:|
+| SDU | i26 | 65258 | 602.765 | 1357834009 | 2252676 |
+| SDU | m26 | 74058 | 602.906 | 1325433299 | 2198408 |
+| g10-v11 | i26 | 62524 | 589.640 | 614295138 | 1041814 |
+| g10-v11 | m26 | 69973 | 589.656 | 575933250 | 976728 |
+
+SDU counts SA and ILS hard deltas excluding perturbation internals; g10-v11 counts seven search classes excluding descent. Both SDU search clocks reported 600.002 seconds. Independent official and Python checks agreed on all four costs with zero violations. These are exploratory scratch results, not Test A or evidence that warm starts win.
+
+The study's separate published four-thread m26 results were 69472 for g08-v08 and 69798 for g10-v11; see the [Lajçi paper](https://www.researchsquare.com/article/rs-11911383/v1). Also reviewed [UGent assignment and graph neighborhoods](https://biblio.ugent.be/publication/01KKYN6158F1B9GCKZTNJ3PM4W) and [exact nurse optimization](https://arxiv.org/html/2610.00044), which closes 9 of 60 instances, none above 105 patients.
